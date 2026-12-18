@@ -12,11 +12,23 @@ import { cn } from '@/lib/utils'
 const BASE_DE: Record<CleCouleur, string> = { nuit: 'nuit', bleu: 'bleu', turquoise: 'turquoise', ivoire: 'ivoire', sable: 'sable' }
 
 /**
- * Le style du SITE MODERNE dans Réglages › Apparence : ses cinq couleurs
+ * Le style du site dans Réglages › Apparence : ses cinq couleurs
  * (avec un aperçu qui les assemble), sa paire de polices, la vivacité des
  * animations. L'état vit dans `SettingsWorkbench`.
  */
-export function StyleModerneCard({ style, onChange, nom }: { style: StyleModerne; onChange: (next: StyleModerne) => void; nom: string }) {
+export function StyleModerneCard({
+  style,
+  onChange,
+  nom,
+  metier = '',
+  ville = '',
+}: {
+  style: StyleModerne
+  onChange: (next: StyleModerne) => void
+  nom: string
+  metier?: string
+  ville?: string
+}) {
   const couleur = (k: CleCouleur) => style.couleurs?.[k] ?? COULEURS_MODERNES[k].defaut
   const setCouleur = (k: CleCouleur, v: string | null) => {
     const couleurs = { ...(style.couleurs ?? {}) }
@@ -25,6 +37,7 @@ export function StyleModerneCard({ style, onChange, nom }: { style: StyleModerne
     onChange({ ...style, couleurs })
   }
   const typo = typoDe(style)
+  const polices = variablesDe(typo)
   const [prenom, ...reste] = (nom || 'Anne Winzenried').split(' ')
   const modifiees = Object.keys(style.couleurs ?? {}).length > 0
 
@@ -50,7 +63,7 @@ export function StyleModerneCard({ style, onChange, nom }: { style: StyleModerne
         }
       >
         <div className="@container mt-4">
-        <div className="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_320px]">
           <ul className="grid gap-2.5">
             {(Object.keys(COULEURS_MODERNES) as CleCouleur[]).map((k) => {
               const c = COULEURS_MODERNES[k]
@@ -86,28 +99,68 @@ export function StyleModerneCard({ style, onChange, nom }: { style: StyleModerne
             })}
           </ul>
 
-          {/* L'aperçu : un morceau du site avec ces couleurs et cette police. */}
+          {/* L'aperçu : le haut du site en miniature — la barre de menu,
+              l'ouverture (métier, nom, présentation, boutons) et le début
+              d'une section sur panneau sable — avec ces couleurs et ces
+              polices. */}
           <div
             aria-hidden="true"
-            className="overflow-hidden rounded-[18px] p-5 shadow-[0_1px_2px_rgba(22,73,81,0.08)]"
-            style={{ background: couleur('ivoire'), color: couleur('nuit'), fontFamily: variablesDe(typo)['--ad-texte'] }}
+            className="relative overflow-hidden rounded-[18px] shadow-[0_1px_2px_rgba(22,73,81,0.08),0_0_0_1px_rgba(22,73,81,0.06)]"
+            style={{ background: couleur('ivoire'), color: couleur('nuit'), fontFamily: polices['--ad-texte'] }}
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold" style={{ color: '#574d45' }}>
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: couleur('turquoise') }} />
-              Aperçu
-            </span>
-            <p className="mt-3 text-[34px] leading-[1]" style={{ fontFamily: variablesDe(typo)['--ad-titre'], fontWeight: typo.poids }}>
-              {prenom}
-              <br />
-              <span style={{ color: couleur('bleu'), fontStyle: typo.italique ? 'italic' : 'normal', fontWeight: typo.poidsEm }}>{reste.join(' ')}</span>
-            </p>
-            <div className="mt-4 rounded-[14px] p-3 text-[12.5px] leading-[1.5]" style={{ background: couleur('sable') }}>
-              Un espace stable et confidentiel pour déposer ce qui pèse.
+            <div
+              className="pointer-events-none absolute left-1/2 top-[38%] h-[70%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+              style={{ background: `radial-gradient(closest-side, ${couleur('turquoise')}24, ${couleur('bleu')}14 55%, transparent)` }}
+            />
+            {/* La barre du haut. */}
+            <div className="relative mx-2.5 mt-2.5 flex items-center gap-1.5 rounded-full bg-white/90 py-1 pl-1.5 pr-1 shadow-[0_4px_14px_-8px_rgba(46,66,79,0.35)]">
+              <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: couleur('bleu'), boxShadow: `0 0 0 1.5px #fff, 0 0 0 2.5px ${couleur('sable')}` }} />
+              <span className="text-[10px] font-semibold" style={{ fontFamily: polices['--ad-titre'] }}>
+                Anasawi<span style={{ color: couleur('turquoise') }}>.</span>
+              </span>
+              <span className="ml-auto flex gap-1.5 text-[7.5px] text-[#574d45]/80 max-[380px]:hidden">
+                <span>Rencontre</span>
+                <span>Le chemin</span>
+                <span>Questions</span>
+              </span>
+              <span className="ml-1 rounded-full px-2 py-1 text-[7.5px] font-semibold text-white" style={{ background: couleur('nuit') }}>
+                Rendez-vous
+              </span>
             </div>
-            <span className="mt-4 inline-flex items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-[12.5px] font-semibold text-white" style={{ background: couleur('nuit') }}>
-              Prendre rendez-vous
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/15">↗</span>
-            </span>
+
+            {/* L'ouverture. */}
+            <div className="relative px-4 pb-5 pt-6 text-center">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[8.5px] font-semibold text-[#574d45] shadow-[0_2px_8px_-4px_rgba(46,66,79,0.25)]">
+                <span className="h-1 w-1 rounded-full" style={{ background: couleur('turquoise') }} />
+                {[metier || 'Thérapeute', ville].filter(Boolean).join(' · ')}
+              </span>
+              <p className="mt-2.5 text-[30px] leading-[0.95]" style={{ fontFamily: polices['--ad-titre'], fontWeight: typo.poids, letterSpacing: typo.espace }}>
+                {prenom}{' '}
+                <em style={{ color: couleur('bleu'), fontStyle: typo.italique ? 'italic' : 'normal', fontWeight: typo.poidsEm }}>{reste.join(' ')}</em>
+              </p>
+              <p className="mx-auto mt-2.5 max-w-[26ch] text-[10px] leading-[1.5] text-[#574d45]">
+                Un espace stable et confidentiel pour déposer ce qui pèse.
+              </p>
+              <div className="mt-3 flex justify-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full py-1 pl-2.5 pr-1 text-[8.5px] font-semibold text-white" style={{ background: couleur('nuit') }}>
+                  Prendre rendez-vous
+                  <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-white/15 text-[7px]">↗</span>
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-1 text-[8.5px] font-semibold shadow-[0_0_0_1px_rgba(46,66,79,0.08)]">Découvrir</span>
+              </div>
+            </div>
+
+            {/* Le début d'une section, sur son panneau. */}
+            <div className="relative mx-2.5 mb-2.5 rounded-[12px] px-3 py-2.5" style={{ background: couleur('sable') }}>
+              <span className="flex items-center gap-1 text-[7.5px] font-semibold uppercase tracking-[0.18em]" style={{ color: couleur('turquoise') }}>
+                <span className="h-px w-3" style={{ background: couleur('turquoise') }} />
+                Accompagnements
+              </span>
+              <p className="mt-1 text-[15px] leading-[1.05]" style={{ fontFamily: polices['--ad-titre'], fontWeight: typo.poids }}>
+                Ce que je vous{' '}
+                <em style={{ color: couleur('bleu'), fontStyle: typo.italique ? 'italic' : 'normal', fontWeight: typo.poidsEm }}>propose</em>
+              </p>
+            </div>
           </div>
         </div>
         </div>

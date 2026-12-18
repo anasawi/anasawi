@@ -41,19 +41,26 @@ export function modele<S extends Forme>(def: {
   depart: (c: Contenu) => Partial<z.input<z.ZodObject<S>>>
   dataSource?: BlockDefinition<z.ZodObject<S>>['dataSource']
   rendu: (d: z.output<z.ZodObject<S>>, c: Contenu, outils: Outils) => React.ReactNode
+  /** Un décor (séparateur…) : jamais dans le menu du haut. */
+  decor?: boolean
 }) {
-  /* Chaque modèle a son entrée dans le menu du site : son nom se règle ici. */
-  const schema = z.object({ rempli, menu: z.string().optional(), ...def.forme })
+  /* Chaque modèle a son entrée dans le menu du site (sauf les décors) : son
+     nom se règle ici, et on peut l'en retirer. */
+  const schema = z.object({ rempli, menu: z.string().optional(), masquerMenu: z.boolean().default(false), ...def.forme })
   const bloc: BlockDefinition<typeof schema> = {
     group: 'Sections',
     bleed: true,
     label: def.label,
     description: def.description,
     schema,
-    fields: [
-      ...def.champs,
-      field.text('menu', 'Dans le menu', { help: 'Toutes les sections sont dans le menu du haut, dans l’ordre de la page : ceci est le nom de son entrée. Vide : son étiquette.' }),
-    ],
+    horsMenu: def.decor,
+    fields: def.decor
+      ? def.champs
+      : [
+          ...def.champs,
+          field.text('menu', 'Dans le menu', { help: 'Le nom de son entrée dans le menu du haut (les entrées suivent l’ordre de la page). Vide : son étiquette.' }),
+          field.boolean('masquerMenu', 'Masquer dans le menu du haut'),
+        ],
     defaults: schema.parse({}) as z.input<typeof schema>,
     preremplir: (c) => ({ rempli: true, menu: '', ...def.depart(c) }),
     dataSource: def.dataSource,

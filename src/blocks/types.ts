@@ -86,8 +86,10 @@ type BlockMeta = {
    * un champ vide qui « suit » une autre source.
    */
   preremplir?: (c: Contenu) => Record<string, unknown>
-  /** Version moderne : la section remplace le pied de page par défaut. */
+  /** La section remplace le pied de page par défaut. */
   piedDePage?: boolean
+  /** Un décor (séparateur, bandeau de mots…) : jamais dans le menu du haut. */
+  horsMenu?: boolean
   /**
    * Le bloc gère lui-même sa largeur et ses marges verticales.
    * Le conteneur de section ne lui applique alors aucune respiration.

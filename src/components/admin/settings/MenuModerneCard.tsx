@@ -8,7 +8,7 @@ import { SectionCard } from '../form/SectionCard'
 import type { Pied } from '@/lib/pied'
 
 /**
- * Le menu du SITE MODERNE dans Réglages › Menu. Ses entrées ne se tapent
+ * Le menu du site dans Réglages › Menu. Ses entrées ne se tapent
  * pas ici : chaque section a son champ « Dans le menu » (l'ordre du menu
  * suit celui des sections). Ici, ce qui n'appartient à aucune section :
  * le bouton de la barre et celui du menu du téléphone.
@@ -18,7 +18,7 @@ export function MenuModerneCard({ pied, onChange }: { pied: Pied; onChange: (nex
     <SectionCard
       id="menu-moderne"
       title="Menu du site"
-      note="Le menu se fait tout seul : chaque section affichée y a son entrée, dans l’ordre de la page (sauf l’accueil, auquel mène votre nom, et le pied de page). Le nom de chaque entrée se change dans la section, champ « Dans le menu »."
+      note="Le menu se fait tout seul : chaque section y a son entrée, dans l’ordre de la page — sauf l’ouverture (votre nom y mène), les séparateurs, le rendez-vous (le bouton y mène) et le pied de page. Dans chaque section : « Dans le menu » change le nom de l’entrée, « Masquer dans le menu du haut » la retire (les liens vers la section marchent toujours)."
       actions={
         <Link
           href="/admin/accueil"

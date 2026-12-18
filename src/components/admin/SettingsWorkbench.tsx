@@ -509,6 +509,8 @@ export function SettingsWorkbench({
                     setStyleModerne(next)
                   }}
                   nom={form.practitionerName}
+                  metier={form.practitionerTitle}
+                  ville={form.addressCity}
                 />
               </Panneau>
 

@@ -78,7 +78,8 @@ export async function assurerPageModerne(): Promise<void> {
       const payload = (s.payload ?? {}) as Record<string, unknown>
       if (payload.rempli !== true) return true
       const forme = (bloc.schema as unknown as { shape?: Record<string, unknown> }).shape
-      return forme ? Object.keys(forme).some((cle) => !(cle in payload)) : false
+      /* `masquerMenu` n'a pas de valeur de départ : son absence vaut « non ». */
+      return forme ? Object.keys(forme).some((cle) => cle !== 'masquerMenu' && !(cle in payload)) : false
     })
   if (!aFaire) return
   const contenu = await chargerContenu({ brouillon: true })
@@ -126,17 +127,21 @@ export async function valeursDeDepart(type: string): Promise<Record<string, unkn
 }
 
 /**
- * Le menu du site moderne : TOUTES les sections affichées, dans l'ordre de
- * la page — sauf l'accueil (le logo y mène) et le pied de page. Rien à
- * composer à la main : seul le NOM de chaque entrée se modifie (champ
- * « Dans le menu » de la section ; vide, son nom par défaut).
+ * Le menu du site : les sections affichées, dans l'ordre de la page — sauf
+ * l'ouverture (le logo y mène), le pied de page, les décors (séparateurs,
+ * bandeau de mots), les sections marquées « Masquer dans le menu », et la
+ * section de rendez-vous (le bouton du menu y mène déjà). Le NOM de chaque
+ * entrée se modifie (champ « Dans le menu » ; vide, son nom par défaut).
  */
 export function menuModerne(lignes: Section[], c: Contenu): { href: string; label: string }[] {
   return lignes
     .filter((s) => s.isActive && !s.parentId && s.type !== 'mSeuil')
     .filter((s) => {
       const bloc = getBlock(s.type)
-      return !!bloc && !bloc.piedDePage
+      /* Ni le pied de page, ni les décors (séparateurs…), ni les sections
+         qu'on a retirées du menu. Leur ancre reste : les liens vers elles
+         marchent toujours. */
+      return !!bloc && !bloc.piedDePage && !bloc.horsMenu && (s.payload as { masquerMenu?: unknown } | null)?.masquerMenu !== true
     })
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((s) => {
@@ -147,6 +152,9 @@ export function menuModerne(lignes: Section[], c: Contenu): { href: string; labe
       const parDefaut = (cle in TEXTES ? (TEXTES[cle](c) as { menu?: string }).menu : '') || etiquette || getBlock(s.type)?.label || 'Section'
       return { href: `#${ancreSectionModerne(s)}`, label: saisi.trim() || parDefaut.replace(/\*/g, '').trim() }
     })
+    /* Le bouton « Rendez-vous » du menu mène déjà à sa section : pas de
+       doublon dans les entrées. */
+    .filter((l) => l.href !== c.rdv && l.href !== `/${c.rdv}`)
 }
 
 export { TEXTES }

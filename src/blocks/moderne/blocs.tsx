@@ -60,7 +60,13 @@ export function Enveloppe({ ctx, children }: { ctx: BlockContext; children: Reac
 }
 
 const TITRE = 'Une ligne par retour à la ligne ; le mot clé entre *astérisques*.'
-const MENU = 'Toutes les sections sont dans le menu du haut, dans l’ordre de la page : ceci est le nom de son entrée. Vide : son nom par défaut.'
+const MENU = 'Le nom de son entrée dans le menu du haut (les entrées suivent l’ordre de la page). Vide : son nom par défaut.'
+/** Le nom de l'entrée de menu, et la possibilité de la retirer du menu (l'ancre, elle, reste : les liens vers la section marchent toujours). */
+const CHAMPS_MENU = [
+  field.text('menu', 'Dans le menu', { help: MENU }),
+  field.boolean('masquerMenu', 'Masquer dans le menu du haut'),
+]
+const masquerMenu = z.boolean().default(false)
 
 const t = z.string().default('')
 /** Un champ AJOUTÉ après coup : absent des sections déjà enregistrées, il
@@ -130,7 +136,7 @@ export const mSeuilBlock: BlockDefinition<typeof seuilSchema> = {
 
 /* ── Respiration ──────────────────────────────────────────────────────── */
 
-const respirationSchema = z.object({ rempli, menu: n, surtitre: t, titre: t, texte: t, bouton: t, inspirez: n, expirez: n, arreter: n, recommencer: n, compteur: n, bravo: n, repos: n })
+const respirationSchema = z.object({ rempli, menu: n, masquerMenu, surtitre: t, titre: t, texte: t, bouton: t, inspirez: n, expirez: n, arreter: n, recommencer: n, compteur: n, bravo: n, repos: n })
 export const mRespirationBlock: BlockDefinition<typeof respirationSchema> = {
   ...commun,
   label: 'Respiration',
@@ -141,7 +147,7 @@ export const mRespirationBlock: BlockDefinition<typeof respirationSchema> = {
     field.textarea('titre', 'Titre', { help: TITRE }),
     field.textarea('texte', 'Texte'),
     field.text('bouton', 'Bouton de l’exercice'),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
     field.text('inspirez', 'Dans le cercle : inspiration', P),
     field.text('expirez', 'Dans le cercle : expiration', P),
     field.text('repos', 'Sous le bouton, au repos', P),
@@ -162,7 +168,7 @@ export const mRespirationBlock: BlockDefinition<typeof respirationSchema> = {
 /* ── Rencontre ────────────────────────────────────────────────────────── */
 
 const rencontreSchema = z.object({ rempli,
-  menu: t,
+  menu: t, masquerMenu,
   surtitre: t,
   titre: t,
   texte: t,
@@ -187,7 +193,7 @@ export const mRencontreBlock: BlockDefinition<typeof rencontreSchema> = {
     field.media('mediaId', 'Portrait'),
     field.media('cabinetId', 'Petite photo du cabinet', { help: 'La petite porte posée devant votre portrait.' }),
     field.text('legendeCabinet', 'Légende de la petite photo', { help: 'Vide : pas de légende.' }),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(rencontreSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mRencontre(c), mediaId: c.portrait?.id ?? null, cabinetId: cabinetParDefaut(c)?.id ?? null }),
@@ -209,7 +215,7 @@ export const mRencontreBlock: BlockDefinition<typeof rencontreSchema> = {
 /* ── Chemin ───────────────────────────────────────────────────────────── */
 
 const cheminSchema = z.object({ rempli,
-  menu: t,
+  menu: t, masquerMenu,
   surtitre: t,
   titre: t,
   intro: t,
@@ -225,7 +231,7 @@ export const mCheminBlock: BlockDefinition<typeof cheminSchema> = {
     field.textarea('titre', 'Titre', { help: TITRE }),
     field.textarea('intro', 'Introduction'),
     field.list('etapes', 'Étapes', [field.text('titre', 'Titre'), field.textarea('texte', 'Texte')], { addLabel: 'Ajouter une étape' }),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(cheminSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mChemin(c) }),
@@ -238,7 +244,7 @@ export const mCheminBlock: BlockDefinition<typeof cheminSchema> = {
 
 /* ── Arches (accompagnements) ─────────────────────────────────────────── */
 
-const archesSchema = z.object({ rempli, menu: t, surtitre: t, titre: t, texte: t, bouton: t })
+const archesSchema = z.object({ rempli, menu: t, masquerMenu, surtitre: t, titre: t, texte: t, bouton: t })
 export const mArchesBlock: BlockDefinition<typeof archesSchema> = {
   ...commun,
   label: 'Accompagnements',
@@ -249,7 +255,7 @@ export const mArchesBlock: BlockDefinition<typeof archesSchema> = {
     field.textarea('titre', 'Titre', { help: TITRE }),
     field.textarea('texte', 'Texte à droite du titre'),
     field.text('bouton', 'Lien de chaque fiche'),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(archesSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mArches(c) }),
@@ -264,7 +270,7 @@ export const mArchesBlock: BlockDefinition<typeof archesSchema> = {
 /* ── En pratique ──────────────────────────────────────────────────────── */
 
 const pratiqueSchema = z.object({ rempli,
-  menu: n,
+  menu: n, masquerMenu,
   surtitre: t,
   titre: t,
   cabinet: t,
@@ -295,7 +301,7 @@ export const mEnPratiqueBlock: BlockDefinition<typeof pratiqueSchema> = {
     field.text('consultations', 'Carte des jours : titre'),
     field.text('ferme', 'Carte des jours : jour sans consultation', P),
     field.text('planRecentrer', 'Plan : bouton « recentrer »', P),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(pratiqueSchema),
   preremplir: () => ({ rempli: true, ...TEXTES.mEnPratique() }),
@@ -309,7 +315,7 @@ export const mEnPratiqueBlock: BlockDefinition<typeof pratiqueSchema> = {
 
 /* ── Phrase ───────────────────────────────────────────────────────────── */
 
-const phraseSchema = z.object({ rempli, menu: n, texte: t, auteur: t })
+const phraseSchema = z.object({ rempli, menu: n, masquerMenu, texte: t, auteur: t })
 export const mPhraseBlock: BlockDefinition<typeof phraseSchema> = {
   ...commun,
   label: 'Phrase',
@@ -318,7 +324,7 @@ export const mPhraseBlock: BlockDefinition<typeof phraseSchema> = {
   fields: [
     field.textarea('texte', 'La phrase', { help: 'Les mots entre *astérisques* sont en accent.' }),
     field.text('auteur', 'Signature'),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(phraseSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mPhrase(c) }),
@@ -331,7 +337,7 @@ export const mPhraseBlock: BlockDefinition<typeof phraseSchema> = {
 
 /* ── Promenade ────────────────────────────────────────────────────────── */
 
-const promenadeSchema = z.object({ rempli, menu: t, surtitre: t, titre: t, legende: t, photos: z.array(z.string()).default([]) })
+const promenadeSchema = z.object({ rempli, menu: t, masquerMenu, surtitre: t, titre: t, legende: t, photos: z.array(z.string()).default([]) })
 export const mPromenadeBlock: BlockDefinition<typeof promenadeSchema> = {
   ...commun,
   label: 'Le cabinet',
@@ -342,7 +348,7 @@ export const mPromenadeBlock: BlockDefinition<typeof promenadeSchema> = {
     field.text('titre', 'Titre', { help: 'Le mot clé entre *astérisques*.' }),
     field.textarea('legende', 'Phrase d’accueil (à côté du titre)'),
     field.mediaList('photos', 'Photos', { help: 'Huit au plus, dans l’ordre de la promenade. La légende de chaque photo s’affiche sous sa porte.' }),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(promenadeSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mPromenade(), photos: photosPromenade(c).map((p) => p.id) }),
@@ -359,7 +365,7 @@ export const mPromenadeBlock: BlockDefinition<typeof promenadeSchema> = {
 
 /* ── Conversation ─────────────────────────────────────────────────────── */
 
-const conversationSchema = z.object({ rempli, menu: t, surtitre: t, titre: t, signature: t, suivante: t })
+const conversationSchema = z.object({ rempli, menu: t, masquerMenu, surtitre: t, titre: t, signature: t, suivante: t })
 export const mConversationBlock: BlockDefinition<typeof conversationSchema> = {
   ...commun,
   label: 'Questions',
@@ -369,7 +375,7 @@ export const mConversationBlock: BlockDefinition<typeof conversationSchema> = {
     field.text('surtitre', 'Étiquette'),
     field.textarea('titre', 'Titre', { help: TITRE }),
     field.text('suivante', 'Bouton « question suivante »'),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(conversationSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mConversation(c) }),
@@ -384,7 +390,7 @@ export const mConversationBlock: BlockDefinition<typeof conversationSchema> = {
 /* ── Rendez-vous ──────────────────────────────────────────────────────── */
 
 const rdvSchema = z.object({ rempli,
-  menu: n,
+  menu: n, masquerMenu,
   surtitre: t,
   titre: t,
   salutation: t,
@@ -422,7 +428,7 @@ export const mRendezVousBlock: BlockDefinition<typeof rdvSchema> = {
     field.text('bouton', 'Lettre : bouton d’envoi'),
     field.text('merciTitre', 'Après l’envoi : titre', { help: 'Le mot clé entre *astérisques*.' }),
     field.textarea('merciTexte', 'Après l’envoi : texte'),
-    field.text('menu', 'Dans le menu', { help: MENU }),
+    ...CHAMPS_MENU,
   ],
   defaults: vides(rdvSchema),
   preremplir: (c) => ({ rempli: true, ...TEXTES.mRendezVous(c) }),

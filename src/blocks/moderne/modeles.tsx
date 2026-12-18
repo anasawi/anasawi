@@ -619,6 +619,7 @@ export const mTexteImageBlock = modele({
 
 export const mTexteBandeauBlock = modele({
   label: 'Bandeau de mots',
+  decor: true,
   description: 'Des mots qui passent lentement, sans fin, en italique ; ils s’arrêtent au survol.',
   forme: { mots: t },
   champs: [field.textarea('mots', 'Les mots', { help: AIDE.lignes })],
@@ -652,6 +653,7 @@ export const mTexteAtoutsBlock = modele({
 
 export const mTexteSeparateurBlock = modele({
   label: 'Séparateur',
+  decor: true,
   description: 'Deux traits et trois petites arches qui se dessinent, entre deux sections.',
   forme: { mot: t },
   champs: [field.text('mot', 'Un mot au milieu', { help: 'Vide : trois petites arches.' })],

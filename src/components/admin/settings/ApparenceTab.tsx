@@ -11,10 +11,14 @@ export function ApparenceTab({
   styleModerne,
   onStyleModerne,
   nom,
+  metier,
+  ville,
 }: {
   styleModerne: StyleModerne
   onStyleModerne: (next: StyleModerne) => void
   nom: string
+  metier: string
+  ville: string
 }) {
-  return <StyleModerneCard style={styleModerne} onChange={onStyleModerne} nom={nom} />
+  return <StyleModerneCard style={styleModerne} onChange={onStyleModerne} nom={nom} metier={metier} ville={ville} />
 }

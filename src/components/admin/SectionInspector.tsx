@@ -604,8 +604,9 @@ export function SectionInspector({
                   Le mot après le # dans l’adresse de la section (ex.
                   anasawi.com/#contact). Il sert au menu du site et aux
                   boutons qui mènent ici.{' '}
-                  Elle est dans le menu du site automatiquement ; son nom se
-                  change dans le champ « Dans le menu », plus haut dans Contenu.
+                  Son entrée dans le menu du haut se règle plus haut, dans
+                  Contenu (« Dans le menu », « Masquer dans le menu du haut ») ;
+                  l’ancre, elle, marche toujours.
                 </p>
               </div>
 
