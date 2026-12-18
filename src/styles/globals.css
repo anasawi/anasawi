@@ -531,18 +531,6 @@
     letter-spacing: -0.02em;
   }
 
-  /* La démonstration `/qeeps` : le site d'Anne dans la DA du site
-     vitrine de Qeeps (byqeeps.com) — titres en Poppins, fond #f7f7f7. */
-  .qeeps-da :is(h1, h2, h3, h4) {
-    font-family: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-  }
-  :root:has(.qeeps-da),
-  :root:has(.qeeps-da) body {
-    background: var(--a-bg-racine, #f7f7f7);
-  }
-
   /* Focus visible dédié — jamais outline:none */
   :focus-visible {
     outline: 2px solid var(--color-blue-deep);
@@ -554,16 +542,6 @@
     background-color: var(--color-blue-mist);
     color: var(--color-blue-deep);
   }
-
-  /* Rideau d'ouverture : rendu par le serveur, mais INVISIBLE tant que le
-     script d'amorçage (voir `preloader-boot.ts`) n'a pas décidé qu'il
-     doit jouer. La page se lit donc dès le premier octet, JavaScript ou
-     non — le rideau n'est plus une condition d'accès au site. */
-  html:not([data-rideau]) [data-anasawi-preloader] {
-    display: none;
-  }
-
-
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -715,81 +693,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   /qeeps — jetons du site vitrine de Qeeps (relevés sur byqeeps.com)
-   ══════════════════════════════════════════════════════════════════════ */
-.qeeps-da {
-  /* Couleurs — Qeeps (byqeeps.com). */
-  --a-ink: #164951;
-  --a-accent: #176c79;
-  --a-muted: #8aa4a8;
-  --a-soft: #6b8186;
-  --a-bg: #f7f7f7;
-  --a-nav: #f8f8f8;
-  --a-block: #f2f3f4;
-  --a-block-2: #d7e0e1;
-  --a-line: #e1e6e7;
-  --a-line-soft: #eef1f2;
-  --a-tint: #ddf7f7;
-  --a-ombre: 22, 73, 81;
-  --a-glow: rgba(33, 139, 156, 0.16);
-  --a-p0-bg: #ddf7f7; --a-p0-fg: #176c79;
-  --a-p1-bg: #d1ede0; --a-p1-fg: #2f7d55;
-  --a-p2-bg: #f3dde2; --a-p2-fg: #a4475f;
-  --a-p3-bg: #f6e9d3; --a-p3-fg: #94681f;
-  --a-p4-bg: #e6e1f7; --a-p4-fg: #5b4a9e;
-  --a-p5-bg: #dbeafa; --a-p5-fg: #2d5f93;
-  /* Formes. */
-  --a-r-btn: 8px;
-  --a-r-tag: 6px;
-  --a-r-champ: 8px;
-  --a-r-carte: 10px;
-  --a-r-bloc: 24px;
-
-  --q-shadow-btn: rgba(0, 0, 0, 0.024) 0 0.15px 0.73px, rgba(0, 0, 0, 0.04) 0 0.66px 1.5px, rgba(0, 0, 0, 0.05) 0 1.62px 3px, rgba(0, 0, 0, 0.06) 0 3.12px 5.87px, rgba(0, 0, 0, 0.075) 0 5.26px 10.8px, rgba(0, 0, 0, 0.1) 0 8.1px 18.4px;
-  --q-shadow-card: rgba(0, 0, 0, 0.016) 0 1.85px 3.15px, rgba(0, 0, 0, 0.027) 0 8.15px 6.52px, rgba(0, 0, 0, 0.035) 0 20px 13px, rgba(0, 0, 0, 0.043) 0 38.5px 25.5px, rgba(0, 0, 0, 0.055) 0 64.8px 46.9px, rgba(0, 0, 0, 0.07) 0 100px 80px;
-  --q-shadow-quote: rgba(0, 0, 0, 0.18) 0 0.6px 0.6px -1.25px, rgba(0, 0, 0, 0.16) 0 2.29px 2.29px -2.5px, rgba(0, 0, 0, 0.06) 0 10px 10px -3.75px;
-  --q-shadow-hero: rgba(0, 0, 0, 0.2) 0 -49px 70px -48px;
-  --q-ease-appear: cubic-bezier(0.02, 0.45, 0.56, 1);
-}
-
-/* Le titre en dégradé pétrole (« Développeur Full Stack » de la candidature). */
-@utility q-degrade {
-  background-image: linear-gradient(661deg, var(--a-ink, #164951) 0%, var(--a-accent, #176c79) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-/* L'apparition Framer de Qeeps : 20 px de montée, 1,1 s. */
-@keyframes q-appear {
-  from {
-    opacity: 0.001;
-    transform: translateY(20px);
-  }
-}
-@keyframes q-defile {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes q-pulse {
-  from {
-    transform: scale(0.4);
-    opacity: 0.5;
-  }
-  to {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-@keyframes q-defile-v {
-  to {
-    transform: translateY(-50%);
   }
 }
 

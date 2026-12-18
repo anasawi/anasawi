@@ -57,8 +57,7 @@ En développement, les médias envoyés vont dans `.storage/` (ignoré par Git) 
 | `npm test` · `npm run test:ui` · `npm run test:report` | Playwright (série complète, interface, rapport HTML) |
 | `npm run verifier` | lint + typecheck + tests |
 | `npm run db:migrate` (`db:setup`) | applique les migrations de `drizzle/` |
-| `npm run db:seed` · `db:seed-site` · `db:seed-accompagnements` | amorçages (structure + coordonnées · site complet · accompagnements) |
-| `npm run db:prune-pages` | supprime les anciennes pages secondaires (le site est à page unique) |
+| `npm run db:seed` · `db:seed-accompagnements` | amorçages (coordonnées, accompagnements, FAQ) |
 | `npm run admin:create` · `npm run doctor` | compte administrateur · diagnostic |
 
 ---

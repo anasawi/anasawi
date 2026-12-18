@@ -22,7 +22,6 @@ import { SectionInspector } from './SectionInspector'
 import { labelOf } from './SectionRail'
 import { TemplateLibrary } from './TemplateLibrary'
 import type { Breakpoint } from '@/lib/grid'
-import { retenirVersion } from '@/lib/version-admin'
 import { identityCss } from '@/lib/identity'
 import { parseIdentity } from '@/lib/identity'
 import { cn } from '@/lib/utils'
@@ -56,10 +55,7 @@ export function TemplateEditor({
   data,
   saved,
   initialSelectedId = null,
-  theme = 'classique',
 }: {
-  /** Le site édité (arbitrage classique / moderne en cours). */
-  theme?: 'classique' | 'moderne'
   /** Section ouverte d'emblée — le lien « Votre page » de l'accueil. */
   initialSelectedId?: string | null
   pageId: string
@@ -82,8 +78,6 @@ export function TemplateEditor({
     setSavedList,
   } = useEditorSections(initialSections, saved)
 
-  /* La version ouverte devient celle de « Mon site » et du tableau de bord. */
-  useEffect(() => retenirVersion(theme), [theme])
 
   const [viewport, setViewport] = useState<Breakpoint>('desktop')
   const [mode, setMode] = useState<'edit' | 'preview'>('edit')
@@ -264,7 +258,6 @@ export function TemplateEditor({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
       <EditorTopBar
-        theme={theme}
         pageTitle={pageTitle}
         publishState={publishState}
         saving={saveState !== 'saved' || enVol}
@@ -363,7 +356,6 @@ export function TemplateEditor({
               </AnchorsContext.Provider>
             ) : (
               <EditorAccueil
-                theme={theme}
                 publishState={publishState}
                 onAdd={() => {
                   insertIndexRef.current = null
@@ -450,7 +442,6 @@ export function TemplateEditor({
       </div>
 
       <TemplateLibrary
-        theme={theme}
         open={libraryOpen}
         onOpenChange={(open) => {
           setLibraryOpen(open)

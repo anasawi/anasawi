@@ -2,7 +2,6 @@ import type { Contenu } from '@/blocks/moderne/contenu'
 import { idSectionModerne } from '@/blocks/moderne/textes'
 import { getBlock } from '@/blocks/registry'
 import type { BlockContext } from '@/blocks/types'
-import { sectionTheme } from '@/lib/color'
 import {
   canvasRows,
   generateGridCss,
@@ -13,9 +12,6 @@ import {
   type Breakpoint,
   type GridCanvasNode,
 } from '@/lib/grid'
-import { EdgeWave } from '@/components/site/EdgeWave'
-import { Ornament } from '@/components/site/Ornament'
-import { SectionEntrance } from '@/components/site/SectionEntrance'
 import { generateCss, nodeClass } from '@/lib/node-styles'
 import { parseSectionSettings } from '@/lib/section-settings'
 import { cn } from '@/lib/utils'
@@ -35,20 +31,6 @@ import type {
  * décor au trait, et les blocs qui ont besoin d'un état.
  */
 
-/**
- * Convention d'espacement vertical — UNE seule, portée par le wrapper.
- *
- * Le `<section>` rendu ici pose `padding-block: var(--spacing-section)` sur
- * toute section standard ; les templates ne mettent AUCUN padding vertical
- * à leur racine. Seuls les blocs `bleed` (héros, bandeaux, séparateurs,
- * contact K, témoignage nuit…) portent leur propre rythme — toujours avec
- * les tokens de globals.css.
- *
- * Les blocs « respiration courte » reçoivent `--spacing-section-tight`
- * (0,6 × section) : médaillon L, appel doux et CTA de fin de page.
- */
-const TIGHT_BLOCKS = new Set(['aproposMedaillon', 'appelDoux', 'cta'])
-
 /** Types dont le contenu REMPLIT ses cellules (recadré) au lieu de les
     faire grandir. L'image se redimensionne donc vraiment à la souris ;
     le texte, lui, garde sa hauteur de contenu — le tronquer serait pire. */
@@ -63,8 +45,7 @@ export type SectionsViewData = {
   faqItems: FaqItem[]
   settings: Settings
   media: Media[]
-  /** Version moderne uniquement : le contenu partagé avec le site
-      classique (voir `blocks/moderne`). */
+  /** Le contenu partagé par toutes les sections (voir `blocks/moderne/contenu`). */
   partage?: Contenu
 }
 
@@ -462,7 +443,6 @@ export type SectionRootProps = {
  */
 export function SectionRootView({
   section,
-  previous,
   index,
   childrenOf,
   ctx,
@@ -492,129 +472,19 @@ export function SectionRootView({
 
   const env: RenderEnv = { childrenOf, ctx, editable }
 
-  /* VERSION MODERNE : ses blocs portent toute leur mise en page (fond,
-     marges, animations). Aucun habillage du site classique — ni fond de
-     section, ni grain, ni ornement, ni vague, ni entrée animée. */
-  if (block.theme === 'moderne') {
-    return (
-      <section
-        id={idSectionModerne(section)}
-        aria-label={section.navLabel ?? undefined}
-        data-block-id={editable ? section.id : undefined}
-        data-block-root={editable ? 'true' : undefined}
-        data-block-inactive={editable && !section.isActive ? 'true' : undefined}
-        className={cn('relative', nodeClass(section.id), editable && !section.isActive && 'opacity-40')}
-        data-fond={reglagesModernes(section).fond}
-        data-panneau={reglagesModernes(section).panneau}
-      >
-        {renderBlock(section, index, env)}
-      </section>
-    )
-  }
-
-  const anchor = section.anchor ?? undefined
-  const theme = sectionTheme(section.backgroundColor)
-  const settings = parseSectionSettings(section.settings)
-
-  /* Le bord ondulé appartient à la section du DESSUS : c'est son fond
-     qui se déverse ici. On le lit donc chez la précédente. */
-  const edge = previous ? parseSectionSettings(previous.settings).edge : 'aucun'
-
-  const kids = sortedKids(childrenOf, section.id)
-  const before = kids.filter((kid) => kid.columnIndex === 0)
-  const after = kids.filter((kid) => kid.columnIndex !== 0)
-
-  const zone = (columnIndex: 0 | 1, items: Section[]) => {
-    if (!editable && items.length === 0) return null
-
-    return (
-      <div
-        data-column-parent={editable ? section.id : undefined}
-        data-column-index={editable ? String(columnIndex) : undefined}
-        className={cn(
-          'container-editorial',
-          editable && 'min-h-10',
-          /* Rythme « titre → contenu » du système : 48px desktop,
-             40px mobile — jamais un padding de section en plus. */
-          items.length > 0 &&
-            (columnIndex === 0 ? 'pb-10 md:pb-12' : 'pt-10 md:pt-12'),
-        )}
-      >
-        <div className="mx-auto flex min-w-0 max-w-[52rem] flex-col gap-8">
-          {items.map((kid) => (
-            <BlockSlot key={kid.id} section={kid} editable={editable}>
-              {renderBlock(kid, 0, env)}
-            </BlockSlot>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
+  /* Les blocs portent toute leur mise en page (fond, marges, animations). */
   return (
     <section
-      id={anchor}
+      id={idSectionModerne(section)}
       aria-label={section.navLabel ?? undefined}
       data-block-id={editable ? section.id : undefined}
       data-block-root={editable ? 'true' : undefined}
       data-block-inactive={editable && !section.isActive ? 'true' : undefined}
-      style={
-        {
-          backgroundColor: theme.background,
-          color: theme.foreground,
-          ...theme.vars,
-          /* L'index de section (« iv — approche ») vit DANS le template,
-             donc sous le padding du wrapper : on lui donne de quoi
-             remonter à 28px du haut de la section. Les blocs `bleed`
-             portent leur padding eux-mêmes et gardent le défaut. */
-          ...(block.bleed
-            ? {}
-            : {
-                '--section-index-top': TIGHT_BLOCKS.has(section.type)
-                  ? 'calc(1.75rem - var(--spacing-section-tight))'
-                  : 'calc(1.75rem - var(--spacing-section))',
-              }),
-        } as React.CSSProperties
-      }
-      className={cn(
-        /* Pas de `scroll-mt` ici : `html { scroll-padding-top }` compense
-           déjà la capsule de navigation pour TOUTE ancre. Les deux
-           s'additionnaient — 192 px au lieu de 96 — et chaque clic dans
-           le menu posait la section sous une bande de vide de la hauteur
-           de deux en-têtes. */
-        'relative',
-        /* Sous `lg`, aucune section ne peut ouvrir de défilement
-           horizontal (titres décalés, chiffres, bandeaux). `clip` ne
-           crée pas de conteneur de défilement. Le desktop validé reste
-           tel quel. */
-        'max-lg:overflow-x-clip',
-        nodeClass(section.id),
-        !theme.isDark && 'grain',
-        /* LE padding vertical du site : section, ou section-tight pour
-           les respirations courtes. Rien d'autre, nulle part. */
-        !block.bleed &&
-          (TIGHT_BLOCKS.has(section.type)
-            ? 'py-[var(--spacing-section-tight)]'
-            : 'py-[var(--spacing-section)]'),
-        editable && !section.isActive && 'opacity-40',
-      )}
+      className={cn('relative', nodeClass(section.id), editable && !section.isActive && 'opacity-40')}
+      data-fond={reglagesModernes(section).fond}
+      data-panneau={reglagesModernes(section).panneau}
     >
-      {previous && <EdgeWave edge={edge} color={previous.backgroundColor} />}
-
-      {/* Le décor au trait, sous le contenu et hors de l'animation
-          d'entrée : il a son propre tracé, plus lent. */}
-      <Ornament
-        motif={settings.ornament}
-        position={settings.ornamentPosition}
-        size={settings.ornamentSize}
-        dark={theme.isDark}
-      />
-
-      <SectionEntrance settings={settings}>
-        {!block.container && zone(0, before)}
-        {renderBlock(section, index, env)}
-        {!block.container && zone(1, after)}
-      </SectionEntrance>
+      {renderBlock(section, index, env)}
     </section>
   )
 }

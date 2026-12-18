@@ -227,7 +227,7 @@ export function AdminTopBar({
   userName: string
   /** Messages non lus — la pastille de l'espace Messages. */
   nonLus?: number
-  /** Le site de la version sur laquelle on travaille (moderne ou classique). */
+  /** L'adresse du site public. */
   siteHref?: string
 }) {
   return (

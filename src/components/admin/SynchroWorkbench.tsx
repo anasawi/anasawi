@@ -213,7 +213,7 @@ export function SynchroWorkbench({
               <div>
                 <p className="font-semibold text-foreground">Remplacé</p>
                 <p className="mt-1 leading-[1.6] text-muted-foreground">
-                  Pages et versions publiées (site classique et moderne), sections, médias et dossiers, accompagnements, questions, réglages
+                  Page et version publiée, sections, médias et dossiers, accompagnements, questions, réglages
                   (coordonnées, horaires, apparence, menu, référencement), modèles enregistrés.
                 </p>
               </div>

@@ -3,11 +3,7 @@
  * d'une dizaine de paires, toutes gratuites et libres (licence SIL Open Font
  * License, servies par Google Fonts), retenues pour leur douceur.
  *
- * Banc d'essai : /moderne/typos (spécimens), et sur /moderne le
- * sélecteur en bas à gauche (en développement, ou après une visite de
- * /moderne?typo=…). Une fois le choix fait : reporter la paire dans
- * `--ad-titre` / `--ad-texte` (globals.css) et `PoliceModerne`, puis
- * supprimer ce fichier et `EssaiTypo`.
+ * La paire choisie se règle dans Réglages › Apparence (`StyleModerneCard`).
  */
 
 export type Typo = {
@@ -87,7 +83,7 @@ export const TYPOS: Typo[] = [
   {
     id: 'cormorant',
     nom: 'Cormorant Garamond + Karla',
-    esprit: 'Le duo du site classique : raffiné, littéraire, très léger.',
+    esprit: 'Le duo des débuts : raffiné, littéraire, très léger.',
     titre: 'Cormorant Garamond',
     texte: 'Karla',
     url: `${G}family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Karla:wght@400..700&display=swap`,

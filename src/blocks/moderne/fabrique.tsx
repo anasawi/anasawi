@@ -46,7 +46,6 @@ export function modele<S extends Forme>(def: {
   const schema = z.object({ rempli, menu: z.string().optional(), ...def.forme })
   const bloc: BlockDefinition<typeof schema> = {
     group: 'Sections',
-    theme: 'moderne',
     bleed: true,
     label: def.label,
     description: def.description,

@@ -14,7 +14,7 @@ import {
   blockRegistry,
   CATEGORY_HINT,
   getBlock,
-  bibliotheque,
+  templateLibrary,
   type BlockType,
   type TemplateCategory,
   type TemplateOption,
@@ -56,10 +56,7 @@ export function TemplateLibrary({
   onPick,
   onPickSaved,
   onDeleteSaved,
-  theme = 'classique',
 }: {
-  /** Le site édité : seuls ses modèles sont proposés. */
-  theme?: 'classique' | 'moderne'
   open: boolean
   onOpenChange: (open: boolean) => void
   data: SectionsViewData
@@ -68,7 +65,6 @@ export function TemplateLibrary({
   onPickSaved: (saved: SavedSection) => Promise<void>
   onDeleteSaved: (id: string) => Promise<void>
 }) {
-  const templateLibrary = useMemo(() => bibliotheque(theme), [theme])
   const [busy, setBusy] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   /** Modèle personnel dont la suppression attend confirmation. */

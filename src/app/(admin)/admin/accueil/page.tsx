@@ -1,18 +1,14 @@
-import { cookies } from 'next/headers'
-
 import { AdminContent } from '@/components/admin/AdminContent'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { TemplateEditor } from '@/components/admin/TemplateEditor'
 import { PoliceModerne } from '@/components/anasawi/PoliceModerne'
 import { chargerContenu } from '@/components/anasawi/charger'
 import { parseIdentity } from '@/lib/identity'
-import { COOKIE_VERSION, lireVersion } from '@/lib/version-admin'
 import { assurerPageModerne, menuModerne } from '@/server/moderne'
 import {
   getAllFaq,
   getAllMedia,
   getAllServices,
-  getHomePageForAdmin,
   getModernPageForAdmin,
   getSavedSections,
   getSettings,
@@ -31,26 +27,22 @@ export const dynamic = 'force-dynamic'
 export default async function HomeBuilderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string | string[]; theme?: string | string[] }>
+  searchParams: Promise<{ section?: string | string[] }>
 }) {
-  const { section, theme: themeBrut } = await searchParams
-  /* Le temps de l'arbitrage, deux sites : le classique (la page
-     d'accueil) et le moderne (sa propre page, créée au premier passage). */
-  /* Sans précision dans l'adresse : la version utilisée en dernier. */
-  const theme =
-    themeBrut === 'moderne' || themeBrut === 'classique' ? themeBrut : lireVersion((await cookies()).get(COOKIE_VERSION)?.value)
-  if (theme === 'moderne') await assurerPageModerne()
+  const { section } = await searchParams
+  /* La page d'accueil : créée au premier passage si elle manque, et ses
+     champs ajoutés depuis préremplis. */
+  await assurerPageModerne()
   const [page, media, services, faqItems, settings, saved, partage] =
     await Promise.all([
-      theme === 'moderne' ? getModernPageForAdmin() : getHomePageForAdmin(),
+      getModernPageForAdmin(),
       getAllMedia(),
       getAllServices(),
       getAllFaq(),
       getSettings(),
       getSavedSections(),
-      /* Le contenu partagé que lisent les blocs modernes — d'après les
-         sections VIVANTES du site classique. */
-      theme === 'moderne' ? chargerContenu({ brouillon: true }) : Promise.resolve(undefined),
+      /* Le contenu partagé que lisent les sections. */
+      chargerContenu({ brouillon: true }),
     ])
 
   if (!page) {
@@ -67,16 +59,15 @@ export default async function HomeBuilderPage({
 
   return (
     <>
-      {theme === 'moderne' && <PoliceModerne style={parseIdentity(settings.identity).moderne} />}
+      <PoliceModerne style={parseIdentity(settings.identity).moderne} />
     <TemplateEditor
-      key={`${theme}-${page.id}`}
+      key={page.id}
       pageId={page.id}
       pageTitle={page.title}
       publishedSnapshot={page.publishedSnapshot}
       publishedAt={page.publishedAt}
       initialSections={page.sections}
-      data={{ services, faqItems, settings, media, partage: partage && { ...partage, menu: menuModerne(page.sections, partage) } }}
-      theme={theme}
+      data={{ services, faqItems, settings, media, partage: { ...partage, menu: menuModerne(page.sections, partage) } }}
       saved={saved}
       /* `?section=…` : depuis « Votre page » sur l'accueil, l'éditeur
          s'ouvre sur la section cliquée. Une valeur inconnue est ignorée. */

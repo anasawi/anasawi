@@ -19,8 +19,8 @@ export async function updateIdentity(
     const parsed = identitySchema.safeParse(input)
     if (!parsed.success) return fail(MESSAGES.champsACorriger)
 
-    /* Fusion : l'onglet du site classique n'efface pas le style du site
-       moderne, et inversement. */
+    /* Fusion : un enregistrement partiel n’efface pas le reste de
+       l’identité (anciennes clés comprises). */
     const [actuel] = await db.select({ identity: settings.identity }).from(settings).where(eq(settings.id, 'singleton')).limit(1)
     const precedente = parseIdentity(actuel?.identity)
     const identity = { ...precedente, ...parsed.data }

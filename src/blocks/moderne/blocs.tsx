@@ -23,14 +23,13 @@ import { ModeEdition } from '@/components/anasawi/vivant'
 import type { Media } from '@/server/db/schema'
 
 /**
- * LES BLOCS DE LA VERSION MODERNE — le site dans sa nouvelle direction
- * artistique, en cours d'arbitrage avec le site classique.
+ * LES BLOCS DU SITE — les sections de la page d'accueil.
  *
  * TOUT SE MODIFIE ICI. Chaque mot affiché par une section est un champ :
  * surtitres, titres, textes, boutons, pastilles, mentions. À la création
  * (ou à la première ouverture dans l'éditeur), les champs sont PRÉREMPLIS
  * avec le texte réellement affiché — tiré du contenu d'Anne (réglages,
- * textes du site classique) — voir `preremplir` et `textes.ts`. Un champ
+ * accompagnements, questions) — voir `preremplir` et `textes.ts`. Un champ
  * qu'on vide retrouve cette valeur de départ.
  *
  * Les listes partagées (accompagnements, questions, coordonnées,
@@ -39,8 +38,6 @@ import type { Media } from '@/server/db/schema'
  *
  * Titres : une ligne par retour à la ligne ; le mot clé entre
  * astérisques (« Ce que je vous / *propose* »).
- *
- * Pour supprimer la version moderne après l'arbitrage : voir ARBITRAGE.md.
  */
 
 /** Le contenu partagé, ou — hors du site moderne (bibliothèque de
@@ -75,7 +72,7 @@ const P = { petit: true } as const
     masquée, pas de citation…) et ne reprend plus sa valeur de départ. */
 const rempli = z.boolean().default(false)
 const media = z.string().nullable().default(null)
-const commun = { group: 'Sections' as const, theme: 'moderne' as const, bleed: true }
+const commun = { group: 'Sections' as const, bleed: true }
 
 /** Les champs de saisie d'un bloc, sans les valeurs de départ (le
     préremplissage s'en charge, avec le contenu réel). */
@@ -451,7 +448,6 @@ export const mHorizonBlock: BlockDefinition<typeof horizonSchema> = {
     field.text('bouton', 'Bouton'),
     field.text('colonneContact', 'Titre de la colonne « contact »', P),
     field.text('lienMessage', 'Lien vers le formulaire', P),
-    field.text('mention', 'Lien vers le site classique', { help: 'Vide : lien masqué.', ...P }),
   ],
   defaults: vides(horizonSchema),
   preremplir: () => ({ rempli: true, ...TEXTES.mHorizon() }),

@@ -7,13 +7,11 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
 import { BlockForm } from './BlockForm'
-import { ColorPicker } from './ColorPicker'
 import { toneOf } from './editor/sectionTone'
 import type { FieldDescriptor } from '@/blocks/field'
 import { getBlock } from '@/blocks/registry'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Choice } from '@/components/ui/choice'
 import { Label } from '@/components/ui/label'
 import { parseNodeStyles, type NodeStyles } from '@/lib/node-styles'
 import type { StyleModerne } from '@/lib/style-moderne'
@@ -563,7 +561,7 @@ export function SectionInspector({
                 />
               )}
 
-              {isRoot && block.theme === 'moderne' && (
+              {isRoot && (
                 <TeintesSection
                   sectionId={section.id}
                   fond={anim.fond}
@@ -572,134 +570,6 @@ export function SectionInspector({
                   onFond={(fond) => writeAnim({ fond })}
                   onPanneau={(panneau) => writeAnim({ panneau })}
                 />
-              )}
-
-              {isRoot && block.theme !== 'moderne' && (
-                <>
-                  <ColorPicker
-                    label="Couleur de fond"
-                    value={meta.backgroundColor}
-                    onChange={(hex) =>
-                      setMeta((m) => ({ ...m, backgroundColor: hex }))
-                    }
-                  />
-
-                  <div>
-                    <div className="grid grid-cols-2 gap-3.5">
-                      <Choice
-                        id="section-animation"
-                        label="Animation d’apparition"
-                        className="col-span-2"
-                        value={anim.animation}
-                        onChange={(animation) => writeAnim({ animation })}
-                        options={[
-                          { value: 'aucune', label: 'Aucune — les éléments s’animent seuls' },
-                          { value: 'fade', label: 'Fondu' },
-                          { value: 'fade-up', label: 'Fondu montant' },
-                          { value: 'scale', label: 'Zoom léger' },
-                        ]}
-                      />
-                      {anim.animation !== 'aucune' && (
-                        /* Une vitesse, pas des secondes : « 0,8 s » ne parle
-                           à personne. Trois allures, qui posent la durée. */
-                        <Choice
-                          id="section-animation-vitesse"
-                          label="Vitesse"
-                          className="col-span-2"
-                          value={
-                            anim.duration <= 0.5 ? 'rapide' : anim.duration >= 1.3 ? 'lente' : 'normale'
-                          }
-                          onChange={(vitesse) =>
-                            writeAnim({
-                              delay: 0,
-                              duration: vitesse === 'rapide' ? 0.45 : vitesse === 'lente' ? 1.4 : 0.8,
-                            })
-                          }
-                          options={[
-                            { value: 'rapide', label: 'Rapide' },
-                            { value: 'normale', label: 'Normale' },
-                            { value: 'lente', label: 'Lente' },
-                          ]}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Bord bas : le fond de cette section se déverse en
-                      ondulant dans la suivante. */}
-                  <div>
-                    <Choice
-                      id="section-bord"
-                      label="Bord du bas"
-                      value={anim.edge}
-                      onChange={(edge) => writeAnim({ edge })}
-                      options={[
-                        { value: 'aucun', label: 'Droit' },
-                        { value: 'vague', label: 'Vague' },
-                        { value: 'courbe', label: 'Courbe douce' },
-                        { value: 'arche', label: 'Arche' },
-                        { value: 'ondulation', label: 'Ondulations' },
-                        { value: 'oblique', label: 'Oblique' },
-                      ]}
-                    />
-                    <p className="mt-1.5 text-[12px] leading-[1.5] text-stone">
-                      Visible si la section suivante a un fond différent.
-                    </p>
-                  </div>
-
-                  {/* Décor au trait — un motif calme posé sur la section. */}
-                  <div>
-                    <div className="grid grid-cols-2 gap-3.5">
-                      <Choice
-                        id="section-decor"
-                        label="Décor"
-                        className="col-span-2"
-                        value={anim.ornament}
-                        onChange={(ornament) => writeAnim({ ornament })}
-                        options={[
-                          { value: 'aucun', label: 'Aucun' },
-                          { value: 'ondes', label: 'Ondes' },
-                          { value: 'cercles', label: 'Cercles concentriques' },
-                          { value: 'arche', label: 'Arche' },
-                          { value: 'soleil', label: 'Soleil levant' },
-                          { value: 'spirale', label: 'Spirale' },
-                          { value: 'horizon', label: 'Horizon' },
-                        ]}
-                      />
-
-                      {anim.ornament !== 'aucun' && (
-                        <>
-                          <Choice
-                            id="section-decor-position"
-                            label="Position du décor"
-                            hideLabel
-                            value={anim.ornamentPosition}
-                            onChange={(ornamentPosition) => writeAnim({ ornamentPosition })}
-                            options={[
-                              { value: 'haut-gauche', label: 'En haut à gauche' },
-                              { value: 'haut-droite', label: 'En haut à droite' },
-                              { value: 'bas-gauche', label: 'En bas à gauche' },
-                              { value: 'bas-droite', label: 'En bas à droite' },
-                              { value: 'centre', label: 'Au centre' },
-                            ]}
-                          />
-                          <Choice
-                            id="section-decor-taille"
-                            label="Taille du décor"
-                            hideLabel
-                            value={anim.ornamentSize}
-                            onChange={(ornamentSize) => writeAnim({ ornamentSize })}
-                            options={[
-                              { value: 'petit', label: 'Petit' },
-                              { value: 'moyen', label: 'Moyen' },
-                              { value: 'grand', label: 'Grand' },
-                            ]}
-                          />
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </>
               )}
             </div>
           </Group>
@@ -734,9 +604,8 @@ export function SectionInspector({
                   Le mot après le # dans l’adresse de la section (ex.
                   anasawi.com/#contact). Il sert au menu du site et aux
                   boutons qui mènent ici.{' '}
-                  {block.theme === 'moderne'
-                    ? 'Elle est dans le menu du site automatiquement ; son nom se change dans le champ « Dans le menu », plus haut dans Contenu.'
-                    : 'Pour ajouter cette section au menu : Réglages › Menu du site.'}
+                  Elle est dans le menu du site automatiquement ; son nom se
+                  change dans le champ « Dans le menu », plus haut dans Contenu.
                 </p>
               </div>
 

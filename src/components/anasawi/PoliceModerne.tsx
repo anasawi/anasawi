@@ -24,7 +24,7 @@ export function PoliceModerne({ style }: { style?: StyleModerne }): React.ReactE
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      {/* Voulu : chargée sur /moderne et l'éditeur seulement (voir plus haut). */}
+      {/* Voulu : chargée sur le site et l'éditeur seulement (voir plus haut). */}
       <link rel="stylesheet" href={typo.url} precedence="default" />
       {/* Les teintes (fond et panneaux des sections). */}
       <style href={`teintes-moderne-${cle}`} precedence="default">

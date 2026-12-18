@@ -8,7 +8,7 @@ import { media } from './schema'
 /**
  * Complète le poids des médias enregistrés sans (`size = 0`).
  *
- * Les images posées par les semis (`db:seed-images`, `db:seed-site`) ont
+ * Les images posées par les semis (anciens scripts de semis) ont
  * été insérées sans leur poids : l'écran Médias affichait « Image » au
  * lieu de « Image · 412 ko ». Ce script télécharge chaque fichier concerné
  * — par son adresse publique, quel que soit le stockage — et écrit le

@@ -28,7 +28,6 @@ import {
   type ServiceWithMedia,
   type Settings,
 } from '../db/schema'
-import type { NavigationItem } from '@/types/content'
 
 /**
  * Tags de cache.
@@ -55,7 +54,7 @@ const IS_DEV = process.env.NODE_ENV === 'development'
  * invalident leur tag ; l'heure de TTL n'est qu'un filet de sécurité.
  *
  * En développement, la fonction est renvoyée telle quelle — non cachée. Les
- * scripts CLI (`db:seed`, `db:seed-images`) écrivent directement dans Neon et
+ * scripts CLI (`db:seed`…) écrivent directement dans Neon et
  * n'ont aucun moyen d'appeler `revalidateTag` : sans cela, le site continue
  * d'afficher l'état d'avant le script, même après redémarrage, puisque le
  * cache survit dans `.next/cache`.
@@ -302,134 +301,23 @@ async function loadPage(
   return { ...page, sections: pageSections, seo: seoRows[0] ?? null }
 }
 
+/** La page du site (slug fixe : `accueil-moderne`, l'ancien nom de la
+    version moderne, devenue l'unique site). */
+export const SLUG_MODERNE = 'accueil-moderne'
+
+/** La page d'accueil publiée, telle que les visiteurs la voient. */
 export const getPublishedHome = cache(
   cached(
-    () => loadPage(eq(pages.isHome, true), true),
+    () => loadPage(eq(pages.slug, SLUG_MODERNE), true),
     ['page-home'],
-    [tags.page('home'), tags.pages],
+    [tags.page('home'), tags.page(SLUG_MODERNE), tags.pages],
   ),
 )
 
-/**
- * La page d'accueil, côté administration.
- *
- * Le site est une single page : c'est la seule page que le CMS édite. Les
- * entrées du menu principal ne sont pas des pages mais les sections de
- * celle-ci, atteintes par ancres.
- */
-export function getHomePageForAdmin() {
-  return loadPage(eq(pages.isHome, true), false)
-}
-
-/* ════════════════════════════════════════════════════════════════════
-   Version moderne — en cours d'arbitrage (voir ARBITRAGE.md)
-   Une seconde page, ses propres sections (blocs « moderne »), le même
-   contenu partagé. Elle n'est pas la page d'accueil : elle est servie
-   sur /moderne.
-   ════════════════════════════════════════════════════════════════════ */
-
-export const SLUG_MODERNE = 'accueil-moderne'
-
+/** La même page, côté administration (sections vivantes). */
 export function getModernPageForAdmin() {
   return loadPage(eq(pages.slug, SLUG_MODERNE), false)
 }
-
-export const getPublishedModern = cache(
-  cached(
-    () => loadPage(eq(pages.slug, SLUG_MODERNE), true),
-    ['page-moderne'],
-    [tags.page(SLUG_MODERNE), tags.pages],
-  ),
-)
-
-/**
- * Une entrée de menu telle que le site la consomme. `href` est le lien
- * (ancre nue `contact`, `/#contact`, `https://…`) ; `anchor` en est la
- * copie, gardée parce que le Header, le Footer et la barre d'admin lisent
- * encore ce nom-là (`NavItem` de `Header.tsx`).
- */
-export type NavigationEntry = NavigationItem & { anchor: string }
-
-/**
- * Menu du site.
- *
- * Géré à la main dans l'admin (`settings.navigation`) — `href` porte
- * alors soit une ancre nue (`contact`), soit un lien complet (`/#contact`,
- * `https://…`). À défaut, dérivation historique : les sections de
- * l'accueil marquées « visible dans la navigation ».
- */
-export const getNavigationItems = cache(
-  cached(
-    async (): Promise<NavigationEntry[]> => {
-      const [row] = await db
-        .select({ navigation: settings.navigation })
-        .from(settings)
-        .limit(1)
-
-      if (Array.isArray(row?.navigation) && row.navigation.length > 0) {
-        return row.navigation
-          .filter(
-            (item): item is NavigationItem =>
-              Boolean(item) &&
-              typeof item.label === 'string' &&
-              typeof item.href === 'string',
-          )
-          .map((item) => ({ label: item.label, href: item.href, anchor: item.href }))
-      }
-
-      const [home] = await db
-        .select({ id: pages.id, publishedSnapshot: pages.publishedSnapshot })
-        .from(pages)
-        .where(and(eq(pages.isHome, true), eq(pages.status, 'published')))
-        .limit(1)
-
-      if (!home) return []
-
-      /*
-       * Les MÊMES sections que celles que le visiteur a sous les yeux :
-       * l'instantané publié. Lire les sections vivantes ici, comme avant,
-       * faisait pointer le menu vers l'ancre d'un brouillon (« approche »
-       * renommée en « ma-methode » dans l'admin, pas encore publiée)
-       * alors que la page servait encore `id="approche"` — un lien mort
-       * pour les visiteurs, jusqu'à la publication. Sans instantané (page
-       * publiée avant l'ère brouillon→publier), les sections vivantes
-       * restent la seule source.
-       */
-      const snapshot = sectionsFromSnapshot(home.publishedSnapshot)
-      const rows = snapshot
-        ? snapshot
-            .filter((s) => !s.parentId && s.showInNav && s.isActive)
-            .sort((a, b) => a.sortOrder - b.sortOrder)
-            .map((s) => ({ navLabel: s.navLabel, anchor: s.anchor }))
-        : await db
-            .select({
-              navLabel: sections.navLabel,
-              anchor: sections.anchor,
-            })
-            .from(sections)
-            .where(
-              and(
-                eq(sections.pageId, home.id),
-                eq(sections.showInNav, true),
-                eq(sections.isActive, true),
-              ),
-            )
-            .orderBy(asc(sections.sortOrder))
-
-      return rows
-        .filter((r) => r.navLabel && r.anchor)
-        .map((r) => ({
-          label: r.navLabel as string,
-          href: r.anchor as string,
-          anchor: r.anchor as string,
-        }))
-    },
-    ['navigation'],
-    /* `settings` aussi : le menu enregistré vit dans les réglages. Sans ce
-       tag, un menu modifié à la main restait l'ancien pendant une heure. */
-    [tags.pages, tags.settings],
-  ),
-)
 
 /* ════════════════════════════════════════════════════════════════════
    Messages et compteurs — administration (jamais en cache)

@@ -13,11 +13,9 @@ import { cn } from '@/lib/utils'
  * (couleurs, coordonnées, accompagnements, questions, photos).
  */
 export function EditorAccueil({
-  theme,
   publishState,
   onAdd,
 }: {
-  theme: 'classique' | 'moderne'
   publishState: PublishState
   onAdd: () => void
 }) {
@@ -41,7 +39,7 @@ export function EditorAccueil({
       <span className="mb-4 grid h-[46px] w-[46px] place-items-center rounded-[14px] bg-accent text-[#176c79] animate-[adm-pop_0.5s_cubic-bezier(0.34,1.56,0.64,1)_both]">
         <MousePointerClick className="h-[21px] w-[21px]" strokeWidth={1.8} />
       </span>
-      <p className="text-[14px] font-medium text-[#8aa4a8]">{theme === 'moderne' ? 'Votre site moderne' : 'Votre site classique'}</p>
+      <p className="text-[14px] font-medium text-[#8aa4a8]">Votre site</p>
       <h2 className="mt-1.5 text-[28px] font-semibold leading-[1.2] tracking-[-0.02em] text-foreground">Que voulez-vous modifier ?</h2>
       <p className="mt-2 max-w-[44ch] text-[15px] leading-[22px] text-muted-foreground">
         Cliquez sur une section, dans la liste à gauche ou directement dans l’aperçu : ses textes, ses photos et ses couleurs s’ouvrent ici.

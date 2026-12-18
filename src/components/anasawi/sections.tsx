@@ -1,5 +1,4 @@
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
-import Link from 'next/link'
 
 import { Accueil, RencontreDouce } from './accueil'
 import { CabinetDefile } from './cabinet'
@@ -504,16 +503,8 @@ export function Horizon({
           <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[13px] text-white/45">
             <span>
               © {new Date().getFullYear()} {c.nom}
-              {t.mention && (
-                <>
-                  {' · '}
-                  <Link href="/" className="underline-offset-2 hover:text-white hover:underline">
-                    {t.mention}
-                  </Link>
-                </>
-              )}
             </span>
-            <LiensLegaux base="/moderne" ton="sombre" mentions={c.pied.lienMentions} confidentialite={c.pied.lienConfidentialite} />
+            <LiensLegaux ton="sombre" mentions={c.pied.lienMentions} confidentialite={c.pied.lienConfidentialite} />
           </div>
         </div>
       </footer>

@@ -15,23 +15,18 @@ import type { Settings } from '@/server/db/schema'
  * Confidentialité : RGPD (art. 13) et lignes directrices de la CNIL.
  */
 
-type Ton = 'moderne' | 'classique'
-
-function Cadre({ ton, surtitre, titre, majour, children }: { ton: Ton; surtitre: string; titre: string; majour: Date | string; children: React.ReactNode }) {
-  const moderne = ton === 'moderne'
+function Cadre({ surtitre, titre, majour, children }: { surtitre: string; titre: string; majour: Date | string; children: React.ReactNode }) {
   return (
     <article
       className={cn(
         'mx-auto w-full max-w-[880px] px-6 pb-28 pt-36 sm:px-10',
         '[&_h2]:mt-12 [&_h2]:mb-3 [&_h2]:leading-[1.15] [&_p]:mt-3 [&_li]:mt-1.5 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&_a]:underline-offset-[3px]',
-        moderne
-          ? '[&_h2]:text-[clamp(24px,2.6vw,32px)] [&_p]:text-[16px] [&_p]:leading-[1.75] [&_p]:text-[var(--ad-pierre)] [&_li]:text-[16px] [&_li]:leading-[1.7] [&_li]:text-[var(--ad-pierre)] [&_a]:decoration-[var(--ad-or)] [&_dt]:text-[var(--ad-gris)]'
-          : 'font-sans [&_h2]:font-serif [&_h2]:text-[28px] [&_h2]:font-light [&_p]:text-[16px] [&_p]:leading-[1.75] [&_p]:text-ink-soft [&_li]:text-ink-soft [&_dt]:text-stone',
+        '[&_h2]:text-[clamp(24px,2.6vw,32px)] [&_p]:text-[16px] [&_p]:leading-[1.75] [&_p]:text-[var(--ad-pierre)] [&_li]:text-[16px] [&_li]:leading-[1.7] [&_li]:text-[var(--ad-pierre)] [&_a]:decoration-[var(--ad-or)] [&_dt]:text-[var(--ad-gris)]',
       )}
     >
-      {surtitre && <p className={cn('text-[12px] font-semibold uppercase tracking-[0.2em]', moderne ? 'text-[var(--ad-or)]' : 'text-stone')}>{surtitre}</p>}
-      <h1 className={cn('mt-3', moderne ? 'text-[clamp(40px,5.4vw,68px)] leading-[1.02]' : 'font-serif text-[clamp(38px,5vw,64px)] font-light leading-[1.05]')}>{titre}</h1>
-      <p className={cn('!mt-5 text-[14px]', moderne ? '!text-[var(--ad-gris)]' : '!text-stone')}>
+      {surtitre && <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[var(--ad-or)]">{surtitre}</p>}
+      <h1 className="mt-3 text-[clamp(40px,5.4vw,68px)] leading-[1.02]">{titre}</h1>
+      <p className="!mt-5 text-[14px] !text-[var(--ad-gris)]">
         Dernière mise à jour : {/* Les réglages passent par le cache de Next : la date y devient du texte. */}
         {new Date(majour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
       </p>
@@ -60,7 +55,7 @@ const identite = (s: Settings) => ({
 })
 
 /** Les valeurs des mots-clés ({nom}, {email}…) d'après les Réglages. */
-function valeursDe(settings: Settings, p: Pied, ton: Ton): Valeurs {
+function valeursDe(settings: Settings, p: Pied): Valeurs {
   const i = identite(settings)
   return {
     nom: i.nom,
@@ -77,7 +72,7 @@ function valeursDe(settings: Settings, p: Pied, ton: Ton): Valeurs {
       .split('\n')
       .map((l) => l.trim().replace(/[;.]$/, ''))
       .filter(Boolean),
-    confidentialite: `[politique de confidentialité](${ton === 'moderne' ? '/moderne/confidentialite' : '/confidentialite'})`,
+    confidentialite: '[politique de confidentialité](/confidentialite)',
   }
 }
 
@@ -153,12 +148,12 @@ function Complement({ texte, valeurs }: { texte: string; valeurs: Valeurs }) {
   )
 }
 
-export function MentionsLegales({ settings, ton }: { settings: Settings; ton: Ton }) {
+export function MentionsLegales({ settings }: { settings: Settings }) {
   const p: Pied = lirePied(settings.pied)
   const i = identite(settings)
-  const valeurs = valeursDe(settings, p, ton)
+  const valeurs = valeursDe(settings, p)
   return (
-    <Cadre ton={ton} surtitre={p.mentionsSurtitre} titre={p.mentionsTitre || 'Mentions légales'} majour={settings.updatedAt}>
+    <Cadre surtitre={p.mentionsSurtitre} titre={p.mentionsTitre || 'Mentions légales'} majour={settings.updatedAt}>
       {p.editeurTitre && <h2>{p.editeurTitre}</h2>}
       <dl className="mt-4">
         <Ligne k="Nom" v={i.nom} />
@@ -178,11 +173,11 @@ export function MentionsLegales({ settings, ton }: { settings: Settings; ton: To
   )
 }
 
-export function Confidentialite({ settings, ton }: { settings: Settings; ton: Ton }) {
+export function Confidentialite({ settings }: { settings: Settings }) {
   const p: Pied = lirePied(settings.pied)
-  const valeurs = valeursDe(settings, p, ton)
+  const valeurs = valeursDe(settings, p)
   return (
-    <Cadre ton={ton} surtitre={p.confidentialiteSurtitre} titre={p.confidentialiteTitre || 'Politique de confidentialité'} majour={settings.updatedAt}>
+    <Cadre surtitre={p.confidentialiteSurtitre} titre={p.confidentialiteTitre || 'Politique de confidentialité'} majour={settings.updatedAt}>
       <TexteLibre texte={p.confidentialiteIntro} valeurs={valeurs} />
       <Rubriques rubriques={p.confidentialiteRubriques} valeurs={valeurs} />
       <Complement texte={p.complementConfidentialite} valeurs={valeurs} />

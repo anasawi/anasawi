@@ -1,42 +1,37 @@
 import { cache } from 'react'
 
-import { construireContenu, type Categorie, type Contenu } from '@/blocks/moderne/contenu'
-import { templateLibrary } from '@/blocks/registry'
+import { construireContenu, type Contenu } from '@/blocks/moderne/contenu'
 import {
   getActiveFaq,
   getActiveServices,
   getAllMedia,
-  getHomePageForAdmin,
   getMediaFolders,
-  getPublishedHome,
   getSettings,
 } from '@/server/queries'
 
 export type { Contenu, Etape } from '@/blocks/moderne/contenu'
 
-const CATEGORIES = new Map<string, string>(
-  templateLibrary.flatMap((g) => g.options.map((o) => [o.type, o.category] as const)),
-)
-
 /**
- * Le contenu partagé, chargé depuis la base. `brouillon` : les sections
- * VIVANTES de la page classique (éditeur), sinon celles publiées (site).
+ * Le contenu partagé, chargé depuis la base : réglages, accompagnements,
+ * questions, médias. (`brouillon` est gardé pour les appels existants :
+ * il ne change plus rien depuis la suppression de l'ancien site, dont
+ * les textes servaient de point de départ.)
  */
 export function chargerContenu({ brouillon = false }: { brouillon?: boolean } = {}): Promise<Contenu> {
-  return charger(brouillon)
+  void brouillon
+  return charger()
 }
 
 /* Mis en cache le temps d'une requête (`cache` de React, clé : le booléen) :
    l'éditeur le demande deux fois (préremplissage, puis la page), une seule
    lecture. */
-const charger = cache(async (brouillon: boolean): Promise<Contenu> => {
-  const [settings, services, faq, media, dossiers, home] = await Promise.all([
+const charger = cache(async (): Promise<Contenu> => {
+  const [settings, services, faq, media, dossiers] = await Promise.all([
     getSettings(),
     getActiveServices(),
     getActiveFaq(),
     getAllMedia(),
     getMediaFolders(),
-    brouillon ? getHomePageForAdmin() : getPublishedHome(),
   ])
   return construireContenu({
     settings,
@@ -44,7 +39,7 @@ const charger = cache(async (brouillon: boolean): Promise<Contenu> => {
     faq,
     media,
     dossiers,
-    sections: home?.sections ?? [],
-    categorieDe: (t) => CATEGORIES.get(t) as Categorie | undefined,
+    sections: [],
+    categorieDe: () => undefined,
   })
 })

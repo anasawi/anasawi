@@ -50,11 +50,9 @@ import {
 } from '@/components/anasawi/modeles/textes'
 
 /**
- * LES MODÈLES DE LA VERSION MODERNE — la bibliothèque complète de l'éditeur,
- * dans la DA du site moderne : chaque modèle du site classique a son
- * jumeau, plus des idées propres au moderne. Tous préremplis avec le vrai
- * contenu d'Anne, tous dans un écran (100vh au plus). Vitrine :
- * /moderne/modeles.
+ * LES MODÈLES — la bibliothèque complète de l'éditeur, dans la DA du
+ * site. Tous préremplis avec le vrai contenu d'Anne, tous dans un écran
+ * (100vh au plus).
  */
 
 const RDV = 'Prendre rendez-vous'
@@ -805,5 +803,3 @@ const categoriesDe = <M extends Record<string, Entree>>(m: M) => Object.fromEntr
 
 export const MODELES_BLOCS = blocsDe(MODELES)
 export const MODELES_CATEGORIES = categoriesDe(MODELES)
-/** L'ordre de la vitrine. */
-export const MODELES_ORDRE = Object.keys(MODELES) as (keyof typeof MODELES)[]

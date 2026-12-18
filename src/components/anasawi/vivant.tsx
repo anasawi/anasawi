@@ -1,11 +1,10 @@
 'use client'
 
-import { ArrowUpRight, Check, Mail, Menu, Phone, Plus, Sparkles, User, X } from 'lucide-react'
+import { ArrowUpRight, Check, Mail, Menu, Phone, Plus, User, X } from 'lucide-react'
 import Image from 'next/image'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { lettreParDefaut, SOUFFLE_PAR_DEFAUT, type TextesLettre, type TextesSouffle } from '@/blocks/moderne/textes'
-import { BasculeVersion } from '@/components/site/BasculeVersion'
 import { LogoMark } from '@/components/site/Logo'
 import { cn } from '@/lib/utils'
 import type { FaqItem, Media, OpeningHour, ServiceWithMedia } from '@/server/db/schema'
@@ -1480,15 +1479,6 @@ export function Fil({
               </a>
             ))}
           </nav>
-          {/* TEMPORAIRE : accès au catalogue des modèles, le temps de les choisir. À retirer ensuite. */}
-          <a
-            href="/moderne/catalogue"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#e2f3f1] px-3.5 py-2 text-[13px] font-semibold text-[#2f8582] transition-colors duration-500 ease-[var(--ad-ease)] hover:bg-[#4fa9a6] hover:text-white max-xl:hidden"
-          >
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-            <span className="max-2xl:sr-only">Modèles</span>
-          </a>
-          <BasculeVersion actuelle="moderne" className="mr-1 text-[var(--ad-pierre)] max-2xl:hidden" />
           <Aimant force={0.25} className="max-xl:hidden">
           <a
             href={rdv}
@@ -1549,12 +1539,6 @@ export function Fil({
             </a>
           ))}
         </nav>
-        <BasculeVersion actuelle="moderne" className="mt-8 self-start text-[var(--ad-pierre)]" />
-        {/* TEMPORAIRE : le catalogue des modèles. */}
-        <a href="/moderne/catalogue" tabIndex={ouvert ? 0 : -1} className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#e2f3f1] py-3.5 text-[15px] font-semibold text-[#2f8582]">
-          <Sparkles className="h-4 w-4" strokeWidth={1.8} />
-          Voir tous les modèles
-        </a>
         <a href={rdv} onClick={() => setOuvert(false)} tabIndex={ouvert ? 0 : -1} className="mt-3 rounded-full bg-[var(--ad-nuit)] py-4 text-center text-[16px] font-medium text-white">
           {boutonTelephone}
         </a>

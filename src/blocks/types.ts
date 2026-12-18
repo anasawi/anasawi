@@ -30,7 +30,7 @@ export type BlockContext = {
    * site public.
    */
   editable?: boolean
-  /** Version moderne : le contenu partagé avec le site classique. */
+  /** Le contenu partagé par toutes les sections (réglages, accompagnements…). */
   partage?: Contenu
 }
 
@@ -120,12 +120,6 @@ type BlockMeta = {
   /** Regroupement dans la palette du constructeur. */
   group: 'Sections' | 'Contenu' | 'Mise en page'
 
-  /**
-   * Le site auquel appartient le bloc : `classique` (par défaut) ou
-   * `moderne` (la nouvelle direction artistique, en cours d'arbitrage).
-   * L'éditeur ne propose que les blocs du site qu'on édite.
-   */
-  theme?: 'classique' | 'moderne'
 }
 
 /**
@@ -175,24 +169,4 @@ export function toParagraphs(input: string): string[] {
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-}
-
-/** Types de blocs qui ouvrent une page — ceux qui portent le H1. */
-export const HERO_TYPES: ReadonlySet<string> = new Set([
-  'heroPleinEcran',
-  'hero',
-  'heroEditorial',
-  'heroMinimal',
-  'heroBandeau',
-])
-
-/**
- * Niveau du titre d'un héros : `h1` seulement en TÊTE de page. Un héros
- * placé plus bas (deuxième ouverture, bandeau intermédiaire) rendait un
- * second H1 — deux titres principaux brouillent le plan de lecture des
- * lecteurs d'écran comme des moteurs. Le H1 unique reste garanti par la
- * page elle-même (titre SEO masqué si aucun héros n'ouvre la page).
- */
-export function heroHeading(index: number): 'h1' | 'h2' {
-  return index === 0 ? 'h1' : 'h2'
 }

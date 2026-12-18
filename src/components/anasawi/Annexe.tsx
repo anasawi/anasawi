@@ -4,7 +4,7 @@ import { chargerContenu } from '@/components/anasawi/charger'
 import { Horizon } from '@/components/anasawi/sections'
 import { Fil } from '@/components/anasawi/vivant'
 import { menuModerne } from '@/server/moderne'
-import { getPublishedModern } from '@/server/queries'
+import { getPublishedHome } from '@/server/queries'
 
 /**
  * L'HABILLAGE d'une page annexe du site moderne (mentions légales,
@@ -13,13 +13,13 @@ import { getPublishedModern } from '@/server/queries'
  * Les liens du menu ramènent aux sections de l'accueil.
  */
 export async function Annexe({ children }: { children: React.ReactNode }) {
-  const [page, c] = await Promise.all([getPublishedModern(), chargerContenu()])
+  const [page, c] = await Promise.all([getPublishedHome(), chargerContenu()])
   const sections = (page?.sections ?? sectionsModernesParDefaut()).filter((s) => s.isActive)
-  const liens = menuModerne(sections, c).map((l) => ({ ...l, href: `/moderne${l.href}` }))
+  const liens = menuModerne(sections, c).map((l) => ({ ...l, href: `/${l.href}` }))
   const pied = sections.find((s) => s.type === 'mHorizon')
   const t = textesDe('mHorizon', c, (pied?.payload ?? {}) as Record<string, unknown>)
   /* Hors de l'accueil, une ancre (« #contact ») doit y ramener. */
-  const rdv = c.rdv.startsWith('#') ? `/moderne${c.rdv}` : c.rdv
+  const rdv = c.rdv.startsWith('#') ? `/${c.rdv}` : c.rdv
   const cAnnexe = { ...c, rdv }
   return (
     <>

@@ -1,46 +1,3 @@
-import { aboutBlock } from './about'
-import { approachBlock } from './approach'
-import {
-  buttonBlock,
-  headingBlock,
-  imageBlock,
-  listBlock,
-  textBlock,
-} from './content'
-import {
-  accordeonBlock,
-  avatarBlock,
-  barreBlock,
-  encartBlock,
-  galerieBlock,
-  ongletsBlock,
-  tableauBlock,
-  tarifBlock,
-} from './composites'
-import { contactBlock } from './contact'
-import { ctaBlock } from './cta'
-import {
-  accesBlock,
-  atoutBlock,
-  badgeBlock,
-  carteBlock,
-  citationBlock,
-  coordonneesBlock,
-  horairesBlock,
-  reseauxBlock,
-  statBlock,
-  videoBlock,
-} from './extras'
-import { faqBlock } from './faq'
-import { galleryBlock } from './gallery'
-import { heroBlock } from './hero'
-import { imageTextBlock } from './image-text'
-import {
-  canvasBlock,
-  columnsBlock,
-  dividerBlock,
-  spacerBlock,
-} from './layout'
 import {
   mArchesBlock,
   mCheminBlock,
@@ -55,177 +12,14 @@ import {
   mSeuilBlock,
 } from './moderne/blocs'
 import { MODELES_BLOCS, MODELES_CATEGORIES } from './moderne/modeles'
-import { quoteBlock } from './quote'
-import { servicesBlock } from './services'
-import {
-  aproposAsymetriqueBlock,
-  aproposCitationBlock,
-  aproposMedaillonBlock,
-  aproposParcoursBlock,
-  aproposPortraitBlock,
-} from './templates/apropos'
-import {
-  approcheColonnesBlock,
-  processusVerticalBlock,
-} from './templates/approche'
-import {
-  chiffresClefsBlock,
-  engagementsBlock,
-  logosPresseBlock,
-} from './templates/confiance'
-import {
-  appelDouxBlock,
-  contactCarteBlock,
-  contactMinimalBlock,
-} from './templates/contact'
-import {
-  bandeauRespirerBlock,
-  citationSouligneeBlock,
-  galerieArchesBlock,
-  imageLegendeBlock,
-  listeAtoutsBlock,
-  separateurAsterisqueBlock,
-  texteDeuxColonnesBlock,
-  videoArcheBlock,
-  videoCinemaBlock,
-} from './templates/contenu'
-import { ctaImageBlock, ctaImmersifBlock } from './templates/cta'
-import {
-  imagePleineBlock,
-  lieuArchesBlock,
-  manifesteBlock,
-  texteCentreBlock,
-} from './templates/editorial'
-import { faqEditorialeBlock } from './templates/faq'
-import {
-  heroBandeauBlock,
-  heroEditorialBlock,
-  heroMinimalBlock,
-  heroPleinEcranBlock,
-} from './templates/heros'
-import {
-  seanceDerouleBlock,
-  servicesArchesBlock,
-  servicesDetailBlock,
-  servicesImmersifsBlock,
-  servicesListeBlock,
-  servicesNumerotesBlock,
-  tarifsSobreBlock,
-} from './templates/services'
-import { viergeBlock } from './templates/vierge'
 import type { AnyBlockDefinition } from './types'
 
 /**
- * Registre des blocs.
- *
- * Trois familles :
- *
- * - **Sections** — grandes compositions éditoriales. Elles supposent toute la
- *   largeur et ne peuvent pas être déposées dans une colonne.
- * - **Contenu** — briques fines : titre, texte, image, bouton, liste. Elles
- *   n'ont aucune hypothèse sur la largeur disponible, donc tiennent aussi bien
- *   en pleine page que dans un tiers de colonne.
- * - **Mise en page** — colonnes, filet, espace.
- *
- * Ajouter un type de section reste une seule ligne ici.
+ * Registre des blocs : les sections du site (moderne/blocs.tsx) et les
+ * modèles de la bibliothèque (moderne/modeles.tsx). Ajouter un type de
+ * section reste une seule ligne ici.
  */
 export const blockRegistry = {
-  /* Sections — la section libre d'abord : c'est le point de départ de
-     toute composition personnalisée. */
-  columns: columnsBlock,
-  canvas: canvasBlock,
-  sectionVierge: viergeBlock,
-
-  /* Se présenter. */
-  heroPleinEcran: heroPleinEcranBlock,
-  hero: heroBlock,
-  heroEditorial: heroEditorialBlock,
-  heroMinimal: heroMinimalBlock,
-  heroBandeau: heroBandeauBlock,
-  about: aboutBlock,
-  aproposPortrait: aproposPortraitBlock,
-  aproposAsymetrique: aproposAsymetriqueBlock,
-  aproposMedaillon: aproposMedaillonBlock,
-  aproposCitation: aproposCitationBlock,
-  aproposParcours: aproposParcoursBlock,
-  approach: approachBlock,
-  approcheColonnes: approcheColonnesBlock,
-  processusVertical: processusVerticalBlock,
-
-  /* Présenter son offre. */
-  servicesListe: servicesListeBlock,
-  servicesArches: servicesArchesBlock,
-  services: servicesBlock,
-  servicesNumerotes: servicesNumerotesBlock,
-  servicesImmersifs: servicesImmersifsBlock,
-  servicesDetail: servicesDetailBlock,
-  seanceDeroule: seanceDerouleBlock,
-  tarifsSobre: tarifsSobreBlock,
-
-  /* Inspirer confiance. */
-  chiffresClefs: chiffresClefsBlock,
-  engagements: engagementsBlock,
-  logosPresse: logosPresseBlock,
-  faqEditoriale: faqEditorialeBlock,
-  faq: faqBlock,
-
-  /* Enrichir le contenu. */
-  manifeste: manifesteBlock,
-  texteCentre: texteCentreBlock,
-  citationSoulignee: citationSouligneeBlock,
-  quote: quoteBlock,
-  imageText: imageTextBlock,
-  bandeauRespirer: bandeauRespirerBlock,
-  imagePleine: imagePleineBlock,
-  lieuArches: lieuArchesBlock,
-  galerieArches: galerieArchesBlock,
-  gallery: galleryBlock,
-  imageLegende: imageLegendeBlock,
-  texteDeuxColonnes: texteDeuxColonnesBlock,
-  listeAtouts: listeAtoutsBlock,
-  videoArche: videoArcheBlock,
-  videoCinema: videoCinemaBlock,
-  separateurAsterisque: separateurAsterisqueBlock,
-
-  /* Être contactée. */
-  contactMinimal: contactMinimalBlock,
-  contact: contactBlock,
-  contactCarte: contactCarteBlock,
-  cta: ctaBlock,
-  ctaImage: ctaImageBlock,
-  ctaImmersif: ctaImmersifBlock,
-  appelDoux: appelDouxBlock,
-
-  /* Contenu */
-  heading: headingBlock,
-  text: textBlock,
-  image: imageBlock,
-  button: buttonBlock,
-  list: listBlock,
-  badge: badgeBlock,
-  citation: citationBlock,
-  stat: statBlock,
-  carte: carteBlock,
-  atout: atoutBlock,
-  accordeon: accordeonBlock,
-  onglets: ongletsBlock,
-  tableau: tableauBlock,
-  tarif: tarifBlock,
-  galerie: galerieBlock,
-  avatar: avatarBlock,
-  encart: encartBlock,
-  barre: barreBlock,
-  video: videoBlock,
-  acces: accesBlock,
-  coordonnees: coordonneesBlock,
-  horaires: horairesBlock,
-  reseaux: reseauxBlock,
-
-  /* Mise en page */
-  divider: dividerBlock,
-  spacer: spacerBlock,
-
-  /* VERSION MODERNE — en cours d'arbitrage (voir ARBITRAGE.md). */
   mSeuil: mSeuilBlock,
   mRespiration: mRespirationBlock,
   mRencontre: mRencontreBlock,
@@ -237,7 +31,7 @@ export const blockRegistry = {
   mConversation: mConversationBlock,
   mRendezVous: mRendezVousBlock,
   mHorizon: mHorizonBlock,
-  /* Les modèles de la bibliothèque moderne (voir moderne/modeles.tsx). */
+  /* Les modèles de la bibliothèque (voir moderne/modeles.tsx). */
   ...MODELES_BLOCS,
 } as const satisfies Record<string, AnyBlockDefinition>
 
@@ -262,8 +56,6 @@ export type BlockOption = {
   navigable: boolean
   container: boolean
   inline: boolean
-  /** Site auquel appartient le modèle (voir `BlockMeta.theme`). */
-  theme: 'classique' | 'moderne'
 }
 
 /** Fiche de chaque bloc — base de la bibliothèque de templates. */
@@ -278,7 +70,6 @@ export const blockOptions: BlockOption[] = blockTypes.map((type) => {
     navigable: block.navigable ?? false,
     container: block.container ?? false,
     inline: block.inline ?? false,
-    theme: ('theme' in block && block.theme) || 'classique',
   }
 })
 
@@ -331,7 +122,6 @@ export const CATEGORY_HINT: Record<TemplateCategory, string> = {
 /** Catégorie de chaque modèle. Un type absent d'ici (primitives du rendu
     interne : titre, image, colonnes…) n'apparaît pas dans la bibliothèque. */
 const CATEGORY_OF: Partial<Record<BlockType, TemplateCategory>> = {
-  /* Version moderne. */
   mSeuil: 'Ouverture',
   mRencontre: 'Qui je suis',
   mChemin: 'Ma méthode',
@@ -344,66 +134,6 @@ const CATEGORY_OF: Partial<Record<BlockType, TemplateCategory>> = {
   mRendezVous: 'Contact & rendez-vous',
   mHorizon: 'Contact & rendez-vous',
   ...MODELES_CATEGORIES,
-
-  heroPleinEcran: 'Ouverture',
-  hero: 'Ouverture',
-  heroEditorial: 'Ouverture',
-  heroMinimal: 'Ouverture',
-  heroBandeau: 'Ouverture',
-
-  about: 'Qui je suis',
-  aproposPortrait: 'Qui je suis',
-  aproposAsymetrique: 'Qui je suis',
-  aproposMedaillon: 'Qui je suis',
-  aproposCitation: 'Qui je suis',
-  aproposParcours: 'Qui je suis',
-  chiffresClefs: 'Qui je suis',
-  engagements: 'Qui je suis',
-  logosPresse: 'Qui je suis',
-
-  approach: 'Ma méthode',
-  approcheColonnes: 'Ma méthode',
-  processusVertical: 'Ma méthode',
-  seanceDeroule: 'Ma méthode',
-
-  servicesListe: 'Accompagnements',
-  servicesArches: 'Accompagnements',
-  services: 'Accompagnements',
-  servicesNumerotes: 'Accompagnements',
-  servicesImmersifs: 'Accompagnements',
-  servicesDetail: 'Accompagnements',
-  tarifsSobre: 'Accompagnements',
-
-
-  faq: 'Questions',
-  faqEditoriale: 'Questions',
-
-  lieuArches: 'Photos & vidéos',
-  galerieArches: 'Photos & vidéos',
-  gallery: 'Photos & vidéos',
-  imagePleine: 'Photos & vidéos',
-  imageLegende: 'Photos & vidéos',
-  videoCinema: 'Photos & vidéos',
-  videoArche: 'Photos & vidéos',
-
-  sectionVierge: 'Textes',
-  manifeste: 'Textes',
-  texteCentre: 'Textes',
-  citationSoulignee: 'Textes',
-  quote: 'Textes',
-  imageText: 'Textes',
-  bandeauRespirer: 'Textes',
-  texteDeuxColonnes: 'Textes',
-  listeAtouts: 'Textes',
-  separateurAsterisque: 'Textes',
-
-  contactMinimal: 'Contact & rendez-vous',
-  contact: 'Contact & rendez-vous',
-  contactCarte: 'Contact & rendez-vous',
-  cta: 'Contact & rendez-vous',
-  ctaImage: 'Contact & rendez-vous',
-  ctaImmersif: 'Contact & rendez-vous',
-  appelDoux: 'Contact & rendez-vous',
 }
 
 export type TemplateOption = BlockOption & { category: TemplateCategory }
@@ -415,11 +145,3 @@ export const templateLibrary = TEMPLATE_CATEGORIES.map((category) => ({
     .filter((option) => CATEGORY_OF[option.type] === category)
     .map((option): TemplateOption => ({ ...option, category })),
 })).filter((group) => group.options.length > 0)
-
-/** La bibliothèque d'UN site : les modèles du thème demandé, catégories
-    vides retirées. */
-export function bibliotheque(theme: 'classique' | 'moderne') {
-  return templateLibrary
-    .map((g) => ({ ...g, options: g.options.filter((o) => o.theme === theme) }))
-    .filter((g) => g.options.length > 0)
-}

@@ -1,14 +1,7 @@
 import './load-env'
 
 import { db } from './index'
-import {
-  faqItems,
-  pages,
-  sections,
-  seoMeta,
-  services,
-  settings,
-} from './schema'
+import { faqItems, services, settings } from './schema'
 
 /**
  * Amorce la base avec la structure du site et les coordonnées réelles.
@@ -19,9 +12,6 @@ import {
  *
  *   npm run db:seed
  */
-
-const HERO_INTRO =
-  'Un accompagnement thérapeutique doux et personnalisé, pour traverser les épreuves de la vie avec davantage de clarté et de sérénité.'
 
 async function main() {
   console.log('→ Réglages du site')
@@ -53,184 +43,8 @@ async function main() {
     })
     .onConflictDoNothing()
 
-  console.log('→ Page d’accueil')
-
-  const [home] = await db
-    .insert(pages)
-    .values({
-      slug: 'accueil',
-      title: 'Accueil',
-      status: 'published',
-      isHome: true,
-    })
-    .onConflictDoNothing()
-    .returning({ id: pages.id })
-
-  if (!home) {
-    console.log('  (déjà présente — seed interrompu pour ne rien écraser)')
-    return
-  }
-
-  await db.insert(seoMeta).values({
-    pageId: home.id,
-    title: 'Anne Winzenried — Thérapeute à Cesson-Sévigné | ANASAWI',
-    description:
-      'Anne Winzenried, thérapeute à Cesson-Sévigné. Un accompagnement doux et personnalisé pour traverser les épreuves de la vie avec clarté et sérénité.',
-    keywords: [
-      'Anne Winzenried',
-      'Anne Winzenried thérapeute',
-      'ANASAWI',
-      'thérapeute Cesson-Sévigné',
-      'accompagnement thérapeutique Rennes',
-    ],
-  })
-
-  console.log('→ Sections')
-
-  await db.insert(sections).values([
-    {
-      pageId: home.id,
-      type: 'hero',
-      anchor: 'accueil',
-      navLabel: 'Accueil',
-      showInNav: true,
-      sortOrder: 0,
-      backgroundColor: '#fcfaf7',
-      payload: {
-        eyebrow: 'THÉRAPIE · ACCOMPAGNEMENT · ÉCOUTE',
-        titleLines: [
-          { text: 'Retrouver un' },
-          { text: 'espace *intérieur*' },
-          { text: 'où respirer.' },
-        ],
-        intro: HERO_INTRO,
-        primaryLabel: 'Prendre rendez-vous',
-        primaryHref: '#contact',
-        secondaryLabel: 'En savoir plus',
-        secondaryHref: '#a-propos',
-        mediaId: null,
-      },
-    },
-    {
-      pageId: home.id,
-      type: 'about',
-      anchor: 'a-propos',
-      navLabel: 'À propos',
-      showInNav: true,
-      sortOrder: 1,
-      backgroundColor: '#fcfaf7',
-      payload: {
-        eyebrow: 'À PROPOS',
-        title: 'Un accompagnement fondé sur l’*écoute*.',
-        intro:
-          'À COMPLÉTER — quelques lignes de présentation d’Anne, à sa voix.',
-        body:
-          'À COMPLÉTER — parcours, formations et façon de travailler.\n\nCe texte est provisoire : il se remplace depuis l’administration, section « À propos ».',
-        mediaId: null,
-        values: [
-          {
-            label: 'Écoute',
-            text: 'À COMPLÉTER — ce que recouvre cette valeur dans la pratique.',
-          },
-          {
-            label: 'Confidentialité',
-            text: 'À COMPLÉTER — le cadre posé autour des séances.',
-          },
-        ],
-      },
-    },
-    {
-      pageId: home.id,
-      type: 'services',
-      anchor: 'accompagnements',
-      navLabel: 'Accompagnements',
-      showInNav: true,
-      sortOrder: 2,
-      backgroundColor: '#f6f2ec',
-      payload: {
-        eyebrow: 'ACCOMPAGNEMENTS',
-        title: 'Des chemins *différents*, un même soin.',
-        intro:
-          'À COMPLÉTER — introduction aux différentes formes d’accompagnement proposées.',
-        layout: 'rows',
-      },
-    },
-    {
-      pageId: home.id,
-      type: 'quote',
-      sortOrder: 3,
-      backgroundColor: '#fcfaf7',
-      payload: {
-        lines: [
-          { text: 'Ce qui ne peut se dire' },
-          { text: 'trouve parfois à *se déposer*.' },
-        ],
-        attribution: '',
-      },
-    },
-    {
-      pageId: home.id,
-      type: 'approach',
-      anchor: 'approche',
-      navLabel: 'Approche',
-      showInNav: true,
-      sortOrder: 4,
-      backgroundColor: '#fcfaf7',
-      payload: {
-        eyebrow: 'APPROCHE',
-        title: 'Avancer à *votre* rythme.',
-        body:
-          'À COMPLÉTER — description de l’approche thérapeutique, du cadre et du déroulement.',
-        mediaId: null,
-        steps: [
-          {
-            label: 'Premier échange',
-            text: 'À COMPLÉTER — comment se déroule le premier contact.',
-          },
-          {
-            label: 'Le travail ensemble',
-            text: 'À COMPLÉTER — rythme et forme des séances.',
-          },
-          {
-            label: 'Le chemin',
-            text: 'À COMPLÉTER — durée et fin de l’accompagnement.',
-          },
-        ],
-      },
-    },
-    {
-      pageId: home.id,
-      type: 'faq',
-      anchor: 'faq',
-      navLabel: 'FAQ',
-      showInNav: true,
-      sortOrder: 5,
-      backgroundColor: '#f6f2ec',
-      payload: {
-        eyebrow: 'QUESTIONS FRÉQUENTES',
-        title: 'Vos *questions*.',
-        intro:
-          'Si votre question n’apparaît pas ici, n’hésitez pas à écrire ou à appeler.',
-      },
-    },
-    {
-      pageId: home.id,
-      type: 'contact',
-      anchor: 'contact',
-      navLabel: 'Contact',
-      showInNav: true,
-      sortOrder: 6,
-      backgroundColor: '#fcfaf7',
-      payload: {
-        eyebrow: 'CONTACT',
-        title: 'Prendre *rendez-vous*.',
-        intro:
-          'Pour un premier échange ou une prise de rendez-vous, écrivez ou appelez directement.',
-        showForm: true,
-        bookingLabel: 'Prendre rendez-vous',
-      },
-    },
-  ])
+  /* La page du site se crée d'elle-même à la première ouverture de
+     l'éditeur (voir `assurerPageModerne`), déjà remplie. */
 
   console.log('→ Accompagnements (provisoires)')
 

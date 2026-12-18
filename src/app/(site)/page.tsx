@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
-import { HERO_TYPES } from '@/blocks/types'
+import { sectionsModernesParDefaut } from '@/blocks/moderne/defaut'
+import { getBlock } from '@/blocks/registry'
+import { chargerContenu } from '@/components/anasawi/charger'
+import { Horizon } from '@/components/anasawi/sections'
+import { Fil } from '@/components/anasawi/vivant'
 import { JsonLd } from '@/components/site/JsonLd'
-import { SectionRenderer } from '@/components/site/SectionRenderer'
+import { SectionsView } from '@/components/site/SectionsView'
 import {
   buildFaqJsonLd,
   buildGraph,
@@ -14,72 +17,63 @@ import {
   buildWebSiteJsonLd,
 } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/utils'
-import {
-  getActiveFaq,
-  getActiveServices,
-  getMediaByIds,
-  getPublishedHome,
-  getSettings,
-} from '@/server/queries'
+import { menuModerne } from '@/server/moderne'
+import { getActiveFaq, getActiveServices, getAllMedia, getMediaByIds, getPublishedHome, getSettings } from '@/server/queries'
 
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, settings] = await Promise.all([getPublishedHome(), getSettings()])
-  if (!page) return { title: 'ANASAWI' }
-
+  if (!page) {
+    const nom = settings.practitionerName ? `${settings.practitionerName} — ` : ''
+    return { title: settings.defaultSeoTitle || `${nom}${settings.siteName}` }
+  }
   const ogId = page.seo?.ogMediaId ?? settings.defaultOgMediaId
   const [ogImage] = ogId ? await getMediaByIds([ogId]) : []
-
-  return buildMetadata({
-    page,
-    settings,
-    ogImage: ogImage ?? null,
-    path: '/',
-  })
+  return buildMetadata({ page, settings, ogImage: ogImage ?? null, path: '/' })
 }
 
-export default async function HomePage() {
-  const [page, settings, faqItems, services] = await Promise.all([
+/**
+ * L'accueil : les sections publiées de la page d'accueil (composées dans
+ * l'éditeur), la barre du haut (menu automatique : une entrée par
+ * section) et le pied de page — avec le contenu partagé (réglages,
+ * accompagnements, questions, médias).
+ */
+export default async function AccueilPage() {
+  const [page, c, settings, services, faqItems, media] = await Promise.all([
     getPublishedHome(),
+    chargerContenu(),
     getSettings(),
-    getActiveFaq(),
-    /* Pour le catalogue de services du JSON-LD : la même requête (mise en
-       cache) que la section Accompagnements. */
     getActiveServices(),
+    getActiveFaq(),
+    getAllMedia(),
   ])
-
-  if (!page) notFound()
+  const sections = (page?.sections ?? sectionsModernesParDefaut()).filter((s) => s.isActive)
+  const liens = menuModerne(sections, c)
+  const partage = { ...c, menu: liens }
+  /* Le pied de page est une section (modifiable) ; à défaut, celui-ci. */
+  const piedEnSection = sections.some((s) => getBlock(s.type)?.piedDePage)
 
   /* Un seul graphe Schema.org pour toute la page : Person, LocalBusiness,
      WebSite, WebPage et FAQPage liés entre eux par leurs @id. */
-  /* L'image du cabinet : l'icône 180 px (fond ivoire plein), pas celle de
-     l'onglet en 64 px sur fond transparent — Google la refuse trop petite. */
-  const graph = buildGraph([
-    buildOrganizationJsonLd(settings, absoluteUrl('/apple-icon'), services),
-    buildPersonJsonLd(settings, undefined, services),
-    buildWebSiteJsonLd(settings),
-    buildWebPageJsonLd(page, '/'),
-    buildFaqJsonLd(faqItems),
-  ])
-
-  /* Le H1 vient du héros qui ouvre la page. Sans héros en tête — page
-     qui commence par un texte, un bandeau, une liste — la page n'en
-     aurait aucun : on pose alors le titre SEO en titre principal, lu par
-     les lecteurs d'écran et les moteurs, invisible à l'écran. Un seul H1
-     dans tous les cas. */
-  const premiere = page.sections.find((s) => s.isActive && !s.parentId)
-  const sansHero = !premiere || !HERO_TYPES.has(premiere.type)
-  const titrePrincipal =
-    page.seo?.title?.trim() ||
-    settings.defaultSeoTitle?.trim() ||
-    page.title
+  const graph = page
+    ? buildGraph([
+        buildOrganizationJsonLd(settings, absoluteUrl('/apple-icon'), services),
+        buildPersonJsonLd(settings, undefined, services),
+        buildWebSiteJsonLd(settings),
+        buildWebPageJsonLd(page, '/'),
+        buildFaqJsonLd(faqItems),
+      ])
+    : null
 
   return (
     <>
-      <JsonLd json={graph} />
-      {sansHero && <h1 className="sr-only">{titrePrincipal}</h1>}
-      <SectionRenderer sections={page.sections} />
+      {graph && <JsonLd json={graph} />}
+      <Fil liens={liens} rdv={c.rdv} logo={c.logo} marque={c.marque} bouton={c.pied.boutonMenu} boutonTelephone={c.pied.boutonMenuTelephone} />
+      <main id="contenu">
+        <SectionsView sections={sections} data={{ services, faqItems, settings, media, partage }} />
+      </main>
+      {!piedEnSection && <Horizon c={c} liens={liens} />}
     </>
   )
 }

@@ -187,9 +187,16 @@ const nextConfig: NextConfig = {
       { source: '/admin/navigation', destination: '/admin/reglages#menu', permanent: true },
       { source: '/admin/seo', destination: '/admin/reglages#referencement', permanent: true },
       { source: '/admin/edit', destination: '/admin/accueil', permanent: true },
-      /* Ancienne adresse de la démonstration de la version moderne. */
-      { source: '/nouvelle-da/:path*', destination: '/moderne', permanent: false },
-      { source: '/nouvelle-da', destination: '/moderne', permanent: false },
+      /* Le site moderne est devenu LE site : ses anciennes adresses mènent à l'accueil. */
+      { source: '/moderne', destination: '/', permanent: true },
+      { source: '/moderne/mentions-legales', destination: '/mentions-legales', permanent: true },
+      { source: '/moderne/confidentialite', destination: '/confidentialite', permanent: true },
+      { source: '/moderne/:path*', destination: '/', permanent: true },
+      { source: '/nouvelle-da/:path*', destination: '/', permanent: true },
+      { source: '/nouvelle-da', destination: '/', permanent: true },
+      { source: '/templates', destination: '/', permanent: true },
+      { source: '/qeeps/:path*', destination: '/', permanent: true },
+      { source: '/qeeps', destination: '/', permanent: true },
     ]
   },
 }

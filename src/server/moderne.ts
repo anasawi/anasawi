@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 
 import { PAGE_MODERNE_PAR_DEFAUT } from '@/blocks/moderne/blocs'
 import type { Contenu } from '@/blocks/moderne/contenu'
@@ -13,9 +13,9 @@ import { pages, sections, type Section } from '@/server/db/schema'
 import { SLUG_MODERNE } from '@/server/queries'
 
 /**
- * La page de la version moderne : créée au premier passage dans
- * l'éditeur, avec ses sections dans l'ordre, et publiée d'emblée (sinon
- * /moderne resterait vide jusqu'au premier « Publier »).
+ * La page du site : créée au premier passage dans l'éditeur, avec ses
+ * sections dans l'ordre, et publiée d'emblée (sinon l'accueil resterait
+ * vide jusqu'au premier « Publier »).
  *
  * À CHAQUE ouverture de l'éditeur, ensuite :
  *  - les champs vides des sections jamais préremplies reçoivent le texte
@@ -31,10 +31,16 @@ export async function assurerPageModerne(): Promise<void> {
     const contenu = await chargerContenu({ brouillon: true })
     const [page] = await db
       .insert(pages)
-      .values({ slug: SLUG_MODERNE, title: 'Accueil — version moderne', status: 'published', isHome: false })
+      .values({ slug: SLUG_MODERNE, title: 'Accueil', status: 'published' })
       .onConflictDoNothing()
       .returning()
     if (!page) return
+    /* Elle devient la page d'accueil si aucune autre ne l'est (index
+       unique : une seule page d'accueil). */
+    await db
+      .update(pages)
+      .set({ isHome: true })
+      .where(and(eq(pages.id, page.id), sql`NOT EXISTS (SELECT 1 FROM ${pages} WHERE ${pages.isHome} = true)`))
     const lignes = await db
       .insert(sections)
       .values(
@@ -130,7 +136,7 @@ export function menuModerne(lignes: Section[], c: Contenu): { href: string; labe
     .filter((s) => s.isActive && !s.parentId && s.type !== 'mSeuil')
     .filter((s) => {
       const bloc = getBlock(s.type)
-      return bloc?.theme === 'moderne' && !bloc.piedDePage
+      return !!bloc && !bloc.piedDePage
     })
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((s) => {

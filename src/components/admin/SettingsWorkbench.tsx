@@ -5,46 +5,31 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import {
-  menuComplet,
-  NavigationEditor,
-  type NavigationEditorProps,
-  type NavigationItem,
-} from './NavigationEditor'
 import { AdminContent } from './AdminContent'
 import { SynchroWorkbench } from './SynchroWorkbench'
 import { UsersManager } from './UsersManager'
 import type { UtilisateurListe } from '@/server/queries/users'
 import { PASTELS } from './editor/pastels'
 import { PageHeader } from './PageHeader'
-import { PaletteProvider } from './PaletteProvider'
 import {
   SeoEditor,
   seoDraftFrom,
   type SeoDraft,
   type SeoEditorProps,
 } from './SeoEditor'
-import { ApparenceTab, type Spacing } from './settings/ApparenceTab'
+import { ApparenceTab } from './settings/ApparenceTab'
 import { CoordonneesTab, type CoordonneesForm } from './settings/CoordonneesTab'
 import { MenuModerneCard } from './settings/MenuModerneCard'
 import { PiedTab } from './settings/PiedTab'
-import { Repli } from './form/Repli'
 import { useSaveState } from './settings/hooks/useSaveState'
 import { Button } from '@/components/ui/button'
 import type { Identity } from '@/lib/identity'
-import {
-  DEFAULT_PALETTE,
-  paletteFromIdentity,
-  type Palette as PaletteCouleurs,
-  type PaletteRole,
-} from '@/lib/palette'
 import { cn } from '@/lib/utils'
 import { updateSettings } from '@/server/actions/content'
 import { updatePied } from '@/server/actions/pied'
 import { lirePied, type Pied } from '@/lib/pied'
 import type { StyleModerne } from '@/lib/style-moderne'
 import { updateIdentity } from '@/server/actions/identity'
-import { updateNavigation } from '@/server/actions/navigation'
 import { updateSeo } from '@/server/actions/seo'
 import type { Media, Settings, OpeningHour, SocialLink } from '@/server/db/schema'
 import type { ConfigSynchro } from '@/server/synchronisation'
@@ -54,8 +39,8 @@ import type { ConfigSynchro } from '@/server/synchronisation'
  * Synchronisation, n'a rien à enregistrer : il agit).
  *
  *   Coordonnées   qui vous êtes, comment on vous joint, vos horaires
- *   Apparence     vos couleurs et vos formes
- *   Menu du site  les entrées du menu, dans l'ordre
+ *   Apparence     vos couleurs, vos polices, vos animations
+ *   Menu du site  les noms des entrées du menu
  *   Référencement ce que Google affiche
  *
  * Trois jeux de données, enregistrés séparément : les deux premiers
@@ -151,18 +136,16 @@ function ongletDepuisAdresse(): Onglet {
   return ONGLETS.some((o) => o.id === cible) ? (cible as Onglet) : 'coordonnees'
 }
 
-const DEFAULT_RADIUS = 2
-
-/** Les trois jeux de données, chacun avec son propre enregistrement. */
-type Groupe = 'formulaire' | 'menu' | 'referencement' | 'pied'
+/** Les trois jeux de données, chacun avec son propre enregistrement
+    (le menu se règle dans le pied de page : même enregistrement). */
+type Groupe = 'formulaire' | 'referencement' | 'pied'
 const groupeDe = (o: Onglet): Groupe =>
-  o === 'menu' ? 'menu' : o === 'referencement' ? 'referencement' : o === 'pied' ? 'pied' : 'formulaire'
+  o === 'referencement' ? 'referencement' : o === 'pied' || o === 'menu' ? 'pied' : 'formulaire'
 
 export function SettingsWorkbench({
   settings,
   identity: initialIdentity,
   library,
-  menu,
   referencement,
   synchro,
   utilisateurs,
@@ -170,7 +153,6 @@ export function SettingsWorkbench({
   settings: Settings
   identity: Identity
   library: Media[]
-  menu: NavigationEditorProps
   referencement: SeoEditorProps | null
   synchro: { config: ConfigSynchro | null; phrase: string; proprietaire: boolean }
   /** Les comptes (onglet Utilisateurs). */
@@ -249,18 +231,6 @@ export function SettingsWorkbench({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const errorOf = (key: string) => fieldErrors[key]?.[0]
 
-  /* L'identité est réduite à sa forme actuelle dès l'ouverture : les
-     anciennes clés de couleurs sont repliées dans la palette, et le premier
-     enregistrement les efface pour de bon. */
-  const [palette, setPalette] = useState<PaletteCouleurs>(() =>
-    paletteFromIdentity(initialIdentity),
-  )
-  const [buttonRadius, setButtonRadius] = useState(
-    initialIdentity.buttonRadius ?? DEFAULT_RADIUS,
-  )
-  const [spacing, setSpacing] = useState<Spacing>(
-    initialIdentity.spacing ?? 'normal',
-  )
   const [styleModerne, setStyleModerne] = useState<StyleModerne>(initialIdentity.moderne ?? {})
 
   const set = (key: keyof typeof form, value: string) => {
@@ -273,11 +243,6 @@ export function SettingsWorkbench({
         return next
       })
     }
-  }
-
-  const setRole = (key: PaletteRole, hex: string) => {
-    setDirtyForm(true)
-    setPalette((p) => ({ ...p, [key]: hex }))
   }
 
   const faireFormulaire =
@@ -298,7 +263,7 @@ export function SettingsWorkbench({
           socialLinks: socials.filter((s) => s.label && s.url),
           logoMediaId,
         }),
-        updateIdentity({ palette, buttonRadius, spacing, moderne: styleModerne }),
+        updateIdentity({ moderne: styleModerne }),
       ])
 
       if (!content.ok) {
@@ -313,27 +278,6 @@ export function SettingsWorkbench({
 
       setFieldErrors({})
       setDirtyForm(false)
-      router.refresh()
-      return null
-    })
-
-  /* ── Menu du site ───────────────────────────────────────────────── */
-
-  const [dirtyMenu, setDirtyMenu] = useState(false)
-  const [menuItems, setMenuItems] = useState<NavigationItem[]>(menu.initial)
-  const [menuErrors, setMenuErrors] = useState<Record<string, string[]>>({})
-  const menuValide = menuComplet(menuItems)
-
-  const faireMenu =
-    (async (): Promise<string | null> => {
-      const result = await updateNavigation(menuItems)
-      if (!result.ok) {
-        setMenuErrors(result.fieldErrors ?? {})
-        toast.error(result.error)
-        return result.error
-      }
-      setMenuErrors({})
-      setDirtyMenu(false)
       router.refresh()
       return null
     })
@@ -389,7 +333,6 @@ export function SettingsWorkbench({
 
   const dirtyDe: Record<Groupe, boolean> = {
     formulaire: dirtyForm,
-    menu: dirtyMenu,
     referencement: dirtySeo,
     pied: dirtyPied,
   }
@@ -402,7 +345,6 @@ export function SettingsWorkbench({
     sauvegarde.lancer(async () => {
       const etapes: [boolean, () => Promise<string | null>][] = [
         [dirtyForm, faireFormulaire],
-        [dirtyMenu, faireMenu],
         [dirtySeo && Boolean(referencement), faireSeo],
         [dirtyPied, fairePied],
       ]
@@ -416,14 +358,14 @@ export function SettingsWorkbench({
     })
   const barre = {
     etat: sauvegarde,
-    dirty: dirtyForm || dirtyMenu || dirtySeo || dirtyPied,
+    dirty: dirtyForm || dirtySeo || dirtyPied,
     onSave: enregistrerTout,
-    bloque: dirtyMenu && !menuValide ? 'Menu du site classique : chaque lien doit avoir un texte et une destination.' : null,
+    bloque: null,
   }
 
   /* Quitter avec des modifications non enregistrées, dans n'importe quel
      onglet : le navigateur demande confirmation. */
-  const dirtyQuelquePart = dirtyForm || dirtyMenu || dirtySeo || dirtyPied
+  const dirtyQuelquePart = dirtyForm || dirtySeo || dirtyPied
   useEffect(() => {
     if (!dirtyQuelquePart) return
     const garde = (event: BeforeUnloadEvent) => {
@@ -443,8 +385,7 @@ export function SettingsWorkbench({
   }, [onglet])
 
   return (
-    <PaletteProvider palette={palette}>
-      <AdminContent width="wide">
+    <AdminContent width="wide">
         <PageHeader
           overline="Votre site"
           title="Réglages"
@@ -562,22 +503,6 @@ export function SettingsWorkbench({
 
               <Panneau id="apparence" actif={onglet === 'apparence'}>
                 <ApparenceTab
-                  palette={palette}
-                  buttonRadius={buttonRadius}
-                  spacing={spacing}
-                  onRole={setRole}
-                  onReset={() => {
-                    setDirtyForm(true)
-                    setPalette({ ...DEFAULT_PALETTE })
-                  }}
-                  onRadius={(px) => {
-                    setDirtyForm(true)
-                    setButtonRadius(px)
-                  }}
-                  onSpacing={(value) => {
-                    setDirtyForm(true)
-                    setSpacing(value)
-                  }}
                   styleModerne={styleModerne}
                   onStyleModerne={(next) => {
                     setDirtyForm(true)
@@ -595,20 +520,6 @@ export function SettingsWorkbench({
                     setPied(next)
                   }}
                 />
-                <Repli titre="Site classique" note="Son menu se compose à la main : les sections de l’accueil classique, dans l’ordre voulu.">
-                <NavigationEditor
-                  items={menuItems}
-                  suggestions={menu.suggestions}
-                  fieldErrors={menuErrors}
-                  onChange={(next) => {
-                    setDirtyMenu(true)
-                    /* Les erreurs sont indexées par position : toute
-                       modification les rend caduques. */
-                    setMenuErrors({})
-                    setMenuItems(next)
-                  }}
-                />
-                </Repli>
               </Panneau>
 
               <Panneau id="pied" actif={onglet === 'pied'}>
@@ -666,8 +577,7 @@ export function SettingsWorkbench({
             )}
           </section>
         </div>
-      </AdminContent>
-    </PaletteProvider>
+    </AdminContent>
   )
 }
 

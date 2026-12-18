@@ -163,7 +163,7 @@ export const TEXTES = {
   mHorizon: () => ({
     titre: 'Prenons\n*le temps.*',
     bouton: 'Prendre rendez-vous',
-    mention: 'version classique',
+    mention: '',
     colonneContact: 'Me joindre',
     colonneSite: 'Le site',
     lienMessage: 'Écrire un message',
