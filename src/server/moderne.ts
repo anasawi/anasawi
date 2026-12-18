@@ -126,6 +126,10 @@ export async function valeursDeDepart(type: string): Promise<Record<string, unkn
   return bloc.preremplir(await chargerContenu({ brouillon: true }))
 }
 
+/** « Rendez-vous », « rendez vous » et « Rendez-Vous » : le même nom. */
+const normaliser = (texte: string) =>
+  texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase()
+
 /**
  * Le menu du site : les sections affichées, dans l'ordre de la page — sauf
  * l'ouverture (le logo y mène), le pied de page, les décors (séparateurs,
@@ -152,9 +156,14 @@ export function menuModerne(lignes: Section[], c: Contenu): { href: string; labe
       const parDefaut = (cle in TEXTES ? (TEXTES[cle](c) as { menu?: string }).menu : '') || etiquette || getBlock(s.type)?.label || 'Section'
       return { href: `#${ancreSectionModerne(s)}`, label: saisi.trim() || parDefaut.replace(/\*/g, '').trim() }
     })
-    /* Le bouton « Rendez-vous » du menu mène déjà à sa section : pas de
-       doublon dans les entrées. */
-    .filter((l) => l.href !== c.rdv && l.href !== `/${c.rdv}`)
+    /* Le bouton du menu (« Rendez-vous ») mène déjà au rendez-vous : pas
+       d'entrée en double — ni vers la même ancre, ni sous le même nom
+       (cas d'une prise de rendez-vous en ligne : le bouton mène ailleurs,
+       mais deux « Rendez-vous » côte à côte se confondent). */
+    .filter((l) => {
+      const bouton = normaliser(c.pied.boutonMenu || 'Rendez-vous')
+      return l.href !== c.rdv && l.href !== `/${c.rdv}` && normaliser(l.label) !== bouton
+    })
 }
 
 export { TEXTES }
