@@ -26,6 +26,7 @@ import {
   insertSection,
   renameSection,
   reorderSections,
+  setSectionMenu,
   toggleSection,
 } from '@/server/actions/sections'
 import type { ActionResult } from '@/server/actions/types'
@@ -557,6 +558,53 @@ export function useSectionMutations({
     [dropHistory, enqueue, pushHistory, setActiveLocally],
   )
 
+  const setMenuLocally = useCallback(
+    (id: string, masquer: boolean) => {
+      commitSections((prev) =>
+        prev.map((s) =>
+          s.id === id
+            ? { ...s, payload: { ...((s.payload ?? {}) as Record<string, unknown>), masquerMenu: masquer } }
+            : s,
+        ),
+      )
+    },
+    [commitSections],
+  )
+
+  /** Retire la section du menu du haut, ou l'y remet — depuis la liste. */
+  const menuWithHistory = useCallback(
+    async (section: Section) => {
+      /* La dernière frappe de l'inspecteur part d'abord : elle ne doit pas
+         réécrire l'ancien réglage par-dessus. */
+      await flushDraftRef.current?.()
+      const next = (section.payload as { masquerMenu?: unknown } | null)?.masquerMenu !== true
+      setMenuLocally(section.id, next)
+
+      const entry: HistoryEntry = {
+        label: next ? 'Section retirée du menu' : 'Section remise dans le menu',
+        undo: async () => {
+          const r = await enqueue(() => setSectionMenu(section.id, !next))
+          if (r.ok) setMenuLocally(section.id, !next)
+          return r.ok
+        },
+        redo: async () => {
+          const r = await enqueue(() => setSectionMenu(section.id, next))
+          if (r.ok) setMenuLocally(section.id, next)
+          return r.ok
+        },
+      }
+      pushHistory(entry)
+
+      const result = await enqueue(() => setSectionMenu(section.id, next))
+      if (!result.ok) {
+        dropHistory(entry)
+        setMenuLocally(section.id, !next)
+        toast.error(result.error)
+      }
+    },
+    [dropHistory, enqueue, flushDraftRef, pushHistory, setMenuLocally],
+  )
+
   const setNameLocally = useCallback(
     (id: string, name: string | null) => {
       commitSections((prev) =>
@@ -670,6 +718,7 @@ export function useSectionMutations({
     onSavedCreated,
     reorderTo,
     toggleWithHistory,
+    menuWithHistory,
     renameWithHistory,
     duplicateWithHistory,
   }

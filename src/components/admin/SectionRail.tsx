@@ -7,6 +7,8 @@ import {
   Eye,
   EyeOff,
   GripVertical,
+  ListMinus,
+  ListPlus,
   Pencil,
   Plus,
   TextCursorInput,
@@ -36,6 +38,18 @@ import type { Section } from '@/server/db/schema'
  * met son état à jour tout de suite et écrit en base via sa file.
  */
 
+/** Une section qui peut avoir une entrée dans le menu du haut : ni
+    l'ouverture (le logo y mène), ni le pied de page, ni un décor. */
+function peutEtreDansLeMenu(section: Section): boolean {
+  const bloc = getBlock(section.type)
+  return !!bloc && section.type !== 'mSeuil' && !bloc.piedDePage && !bloc.horsMenu
+}
+
+/** Retirée du menu à la main (« Retirer du menu »). */
+function horsMenu(section: Section): boolean {
+  return peutEtreDansLeMenu(section) && (section.payload as { masquerMenu?: unknown } | null)?.masquerMenu === true
+}
+
 /** Le nom qu'Anne lit : celui qu'elle a donné, sinon celui du modèle. */
 export function labelOf(section: Section): string {
   return section.name ?? getBlock(section.type)?.label ?? 'Section'
@@ -49,6 +63,7 @@ export function SectionRail({
   onConfirmChange,
   onSelect,
   onToggle,
+  onToggleMenu,
   onDuplicate,
   onDelete,
   onRename,
@@ -68,6 +83,8 @@ export function SectionRail({
   onConfirmChange: (id: string | null) => void
   onSelect: (id: string) => void
   onToggle: (section: Section) => void
+  /** Retire la section du menu du haut, ou l'y remet. */
+  onToggleMenu?: (section: Section) => void
   onDuplicate: (section: Section) => void
   /** Suppression optimiste avec instantané (⌘Z), fournie par le
       constructeur — la confirmation vit ici, dans la ligne. */
@@ -356,11 +373,15 @@ export function SectionRail({
                         <Icone className="h-[13px] w-[13px]" strokeWidth={2} />
                       </span>
                       <span className="min-w-0 flex-1 truncate">{nom}</span>
-                      {!section.isActive && (
+                      {!section.isActive ? (
                         <span className="shrink-0 rounded-full bg-stone/15 px-1.5 py-px text-[12px] font-medium text-stone">
                           masquée
                         </span>
-                      )}
+                      ) : horsMenu(section) ? (
+                        <span title="Pas dans le menu du haut" className="shrink-0 rounded-full bg-stone/10 px-1.5 py-px text-[12px] font-medium text-stone/80">
+                          hors menu
+                        </span>
+                      ) : null}
                     </button>
                   )}
 
@@ -397,6 +418,18 @@ export function SectionRail({
                             : 'La section revient sur le site',
                           onSelect: () => onToggle(section),
                         },
+                        ...(onToggleMenu && peutEtreDansLeMenu(section)
+                          ? [
+                              {
+                                label: horsMenu(section) ? 'Remettre dans le menu' : 'Retirer du menu',
+                                icon: horsMenu(section) ? <ListPlus /> : <ListMinus />,
+                                hint: horsMenu(section)
+                                  ? 'Elle retrouve son entrée dans le menu du haut'
+                                  : 'Elle reste sur la page, ses liens marchent toujours',
+                                onSelect: () => onToggleMenu(section),
+                              },
+                            ]
+                          : []),
                         {
                           label: 'Renommer',
                           icon: <TextCursorInput />,

@@ -286,6 +286,40 @@ export async function toggleSection(
   })
 }
 
+/**
+ * Retire une section du menu du haut, ou l'y remet (`masquerMenu` de son
+ * contenu). Seul ce champ change : le reste du contenu est relu en base,
+ * jamais repris d'un état du navigateur.
+ */
+export async function setSectionMenu(
+  id: string,
+  masquer: boolean,
+): Promise<ActionResult<void>> {
+  return adminAction(async () => {
+    if (!isUuid(id)) return fail(MESSAGES.sectionIntrouvable)
+
+    const [ligne] = await db
+      .select({ payload: sections.payload })
+      .from(sections)
+      .where(eq(sections.id, id))
+      .limit(1)
+    if (!ligne) return fail(MESSAGES.sectionIntrouvable)
+
+    const [section] = await db
+      .update(sections)
+      .set({
+        payload: { ...((ligne.payload ?? {}) as Record<string, unknown>), masquerMenu: Boolean(masquer) },
+        updatedAt: new Date(),
+      })
+      .where(eq(sections.id, id))
+      .returning({ pageId: sections.pageId })
+    if (!section) return fail(MESSAGES.sectionIntrouvable)
+
+    revalidatePage(await slugOf(section.pageId))
+    return ok()
+  })
+}
+
 /** Renomme un bloc dans le panneau Calques. Vide = retour au libellé du type. */
 export async function renameSection(
   id: string,

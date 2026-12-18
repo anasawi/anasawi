@@ -191,6 +191,7 @@ export function TemplateEditor({
     onSavedCreated,
     reorderTo,
     toggleWithHistory,
+    menuWithHistory,
     renameWithHistory,
     duplicateWithHistory,
   } = useSectionMutations({
@@ -297,6 +298,7 @@ export function TemplateEditor({
               if (railOverlay) setRailOverlay(false)
             }}
             onToggle={(section) => void toggleWithHistory(section)}
+            onToggleMenu={(section) => void menuWithHistory(section)}
             onDuplicate={(section) => void duplicateWithHistory(section)}
             onDelete={deleteWithHistory}
             onRename={(section, value) => void renameWithHistory(section, value)}

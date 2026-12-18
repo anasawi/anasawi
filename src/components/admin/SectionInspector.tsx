@@ -384,6 +384,22 @@ export function SectionInspector({
     }
   }, [flushRef, saveNow])
 
+  /* « Retirer du menu » depuis la liste, panneau ouvert : le panneau suit,
+     sans se croire modifié (pas de nouvel enregistrement). */
+  const masquerExterne = (section.payload as { masquerMenu?: unknown } | null)?.masquerMenu === true
+  useEffect(() => {
+    setPayload((p) => {
+      if ((p.masquerMenu === true) === masquerExterne) return p
+      const next = { ...p, masquerMenu: masquerExterne }
+      latest.current = { ...latest.current, payload: next }
+      baseline.current = {
+        ...baseline.current,
+        payload: { ...((baseline.current.payload ?? {}) as Record<string, unknown>), masquerMenu: masquerExterne },
+      }
+      return next
+    })
+  }, [masquerExterne])
+
   if (!block) {
     return (
       <p className="p-4 text-[14px] text-destructive">
